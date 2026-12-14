@@ -11,9 +11,11 @@ android {
 dependencies {
     api(project(":inference:api"))
     api(project(":understanding:model"))
-    implementation(libs.litert)
+    // Google Play model downloads (with WorkManager and Play services): Veya never downloads.
+    implementation(libs.litert) {
+        exclude(group = "com.google.android.play", module = "ai-delivery")
+    }
     implementation(libs.litertlm.android) {
-        // Google Play model downloads (with WorkManager and Play services): Veya never downloads.
         exclude(group = "com.google.android.play", module = "ai-delivery")
     }
     testImplementation(libs.kotlinx.coroutines.test)

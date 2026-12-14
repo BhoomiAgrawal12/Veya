@@ -73,7 +73,6 @@ androidx.lifecycle:lifecycle-runtime-compose:2.11.0
 androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0
 androidx.lifecycle:lifecycle-runtime-ktx:2.11.0
 androidx.lifecycle:lifecycle-runtime:2.11.0
-androidx.lifecycle:lifecycle-service:2.11.0
 androidx.lifecycle:lifecycle-viewmodel-android:2.11.0
 androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.0
 androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0
@@ -91,7 +90,6 @@ androidx.print:print:1.0.0
 androidx.profileinstaller:profileinstaller:1.4.0
 androidx.room:room-common-jvm:2.8.5
 androidx.room:room-common:2.8.5
-androidx.room:room-ktx:2.8.5
 androidx.room:room-runtime-android:2.8.5
 androidx.room:room-runtime:2.8.5
 androidx.savedstate:savedstate-android:1.4.0
@@ -111,16 +109,10 @@ androidx.viewpager:viewpager:1.0.0
 androidx.window:window-core-android:1.5.0
 androidx.window:window-core:1.5.0
 androidx.window:window:1.5.0
-androidx.work:work-runtime:2.9.1
 com.google.ai.edge.litert:litert-api:2.4.0
 com.google.ai.edge.litert:litert-gpu:2.4.0
 com.google.ai.edge.litert:litert:2.4.0
 com.google.ai.edge.litertlm:litertlm-android:0.20.0
-com.google.android.gms:play-services-basement:18.4.0
-com.google.android.gms:play-services-tasks:18.2.0
-com.google.android.play:ai-delivery:0.1.1-alpha01
-com.google.android.play:asset-delivery:2.3.0
-com.google.android.play:core-common:2.0.4
 com.google.code.findbugs:jsr305:3.0.2
 com.google.code.gson:gson:2.14.0
 com.google.dagger:dagger-lint-aar:2.60.1
