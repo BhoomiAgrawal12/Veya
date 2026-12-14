@@ -163,7 +163,7 @@ class DeviceHandlersTest {
             return runBlocking { (handler.execute(match) as IntentOutcome.Reply).text }
         }
         assertEquals(
-            "christmas is in 31 days, on Friday, December 25, 2026.",
+            "Christmas is in 31 days, on Friday, December 25, 2026.",
             reply(until, "how many days until christmas"),
         )
         assertEquals("That's Tuesday, December 15, 2026.", reply(which, "what date is in 3 weeks"))

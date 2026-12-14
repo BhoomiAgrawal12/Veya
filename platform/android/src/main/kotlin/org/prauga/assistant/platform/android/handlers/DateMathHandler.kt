@@ -53,7 +53,9 @@ class DateMathHandler(
     override fun closeness(utterance: Utterance): Float = matcher.closeness(utterance)
 
     override suspend fun execute(match: IntentMatch): IntentOutcome {
-        val subject = match.entities[SUBJECT].orEmpty()
+        val locale = context.resources.configuration.locales[0]
+        // The day's name starts the reply, so it starts with a capital however it was typed.
+        val subject = match.entities[SUBJECT].orEmpty().replaceFirstChar { it.titlecase(locale) }
         val now = ZonedDateTime.now(clock)
         val date =
             dates.parse(subject, now)
