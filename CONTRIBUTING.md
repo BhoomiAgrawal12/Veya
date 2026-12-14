@@ -5,8 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Contributing
 
-Clone [Veya-sdk](https://github.com/PVOT-OSS/Veya-sdk) next to this repo. A model export in
-`../Veya-model/exports/phase-2.5` is optional; without it Veya runs on its rules alone. Then:
+Clone [Veya-sdk](https://github.com/PVOT-OSS/Veya-sdk) and
+[Veya-model](https://github.com/PVOT-OSS/Veya-model) next to this repo (without the model, Veya
+runs on its rules alone). Then:
 
 ```sh
 ./gradlew spotlessApply
