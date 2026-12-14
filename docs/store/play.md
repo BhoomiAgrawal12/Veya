@@ -3,16 +3,31 @@ SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# Play Console permission declarations (drafts)
+# Play Console
 
-Drafts for Veya 0.3.0 (`org.prauga.assistant`, versionCode 300).
+Everything the Console asks for Veya 1.0.0 (`org.prauga.assistant`, versionCode 10000).
 
-Veya's release APK requests only: `READ_CONTACTS`, `READ_CALENDAR`, `SET_ALARM`, `POST_NOTIFICATIONS`
-(quiet notes from connected apps, off until the user turns them on per app), its own
+## Steps (yours)
+
+1. `./gradlew :app:bundleStandardRelease`, sign with your upload key, turn on Play App Signing.
+2. Store listing: texts and images are in `fastlane/metadata/android/en-US/` (title, short and
+   full description, `images/icon.png`, `images/featureGraphic.png`, `images/phoneScreenshots/`).
+3. App category: Tools. Contact email and website as you like.
+4. App content: privacy policy URL, ads (none), app access (no login), content rating
+   (questionnaire: no user-generated content shared, no violence etc. → Everyone), target audience
+   (18+ is the simplest; Veya isn't for children), data safety (below).
+5. Production track, release notes from `fastlane/metadata/android/en-US/changelogs/10000.txt`.
+
+Apps using the Veya SDK pin Veya's signing certificate. After Play App Signing, give them the
+SHA-256 of the **app signing key** from the Console, not your upload key.
+
+Veya's release APK requests only: `READ_CONTACTS`, `READ_CALENDAR`, `RECORD_AUDIO`, `SET_ALARM`,
+`POST_NOTIFICATIONS` (quiet notes and suggestions from connected apps, off until the user turns them
+on per app), its own
 signature permission `org.prauga.assistant.permission.BIND_CONTEXT_PROVIDER`, and the AndroidX
 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It does **not** request `INTERNET`,
-`QUERY_ALL_PACKAGES`, SMS, call log, location, microphone or storage permissions. Check this again
-on every release with `aapt2 dump badging app-standard-release.apk | grep uses-permission`.
+`QUERY_ALL_PACKAGES`, SMS, call log, location or storage permissions. Every build writes its list to
+`app/build/permissions/<variant>.txt` and fails if `INTERNET` appears.
 
 None of these permissions is on Play's restricted list that needs the Permissions Declaration Form
 (SMS, Call Log, All files access, `QUERY_ALL_PACKAGES`, background location, and so on). Contacts and
@@ -58,6 +73,28 @@ any policy follow-up.
 
 **User-initiated:** yes, only in response to a question the user typed.
 
+## RECORD_AUDIO
+
+**Core functionality:** Speaking requests instead of typing them.
+
+**Declaration text:**
+
+> Veya listens only while its orb shows it is listening: after the user taps the microphone, or
+> opens Veya with the assist gesture (holding the power button) once Veya is the phone's digital
+> assistant. Speech is turned into text by the phone's own on-device speech recognizer; Veya never
+> records or stores audio, has no internet permission, and keeps only the text the user said, in the
+> conversation history on the phone, which the user can delete. Without the permission, typing
+> works as before.
+
+**User-initiated:** yes.
+
+## Digital assistant role
+
+Veya offers to become the phone's digital assistant (`VoiceInteractionService`, assist gesture).
+No form is needed. When the user invokes it over another app, Android hands Veya that screen's text
+(never password fields); Veya uses it for that one request, on the device, and the user can turn it
+off in Voice and lock screen.
+
 ## Package visibility (`<queries>`)
 
 **Justification text:**
@@ -79,16 +116,16 @@ give the justification above if a reviewer asks.
 
 ## Data safety form
 
-- **Does the app collect or share user data?** No. Contacts and calendar events are processed only
-  on the device and are not transmitted (Play does not count on-device processing as collection).
-  The app allows Android backup (`allowBackup`, cloud backup and device transfer); that copy is made
-  by Android and the user's backup provider, not sent to the developer.
+- **Does the app collect or share user data?** No. Contacts, calendar events, what the user says
+  and the text on screen are processed only on the device and never transmitted (Play does not count
+  on-device processing as collection). Android backup copies only Veya's settings; conversations,
+  personal data, habits and anything apps shared are excluded.
 - **Is data encrypted in transit?** Not applicable: the app makes no network connections.
-- **Can users request deletion?** Yes: conversations can be deleted in the app; clearing app
-  storage or uninstalling removes everything Veya stored, including data from connected apps.
+- **Can users request deletion?** Yes: "What Veya knows" deletes each kind of stored data, and
+  clearing storage or uninstalling removes everything.
 - **Ads:** none. **Target audience:** general; not designed for children.
 
 ## Privacy policy URL
 
-Point the listing at the published `PrivacyPolicy.md` (for example
-<https://github.com/PVOT-OSS/Veya/blob/main/PrivacyPolicy.md>).
+<https://github.com/PVOT-OSS/Veya/blob/main/PrivacyPolicy.md> works once pushed; a page on
+pvot-oss.github.io reads better.

@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Goes to fdroiddata as srclibs/VeyaSdk.yml.
+RepoType: git
+Repo: https://github.com/PVOT-OSS/Veya-sdk.git
