@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android versionCode is
 `MAJOR * 10000 + MINOR * 100 + PATCH`.
 
-## 0.3.0 — unreleased (versionCode 300)
+## 1.0.0 — unreleased (versionCode 10000)
 
 First release.
 
@@ -19,6 +19,9 @@ First release.
 - Every word Veya understands lives in a language file, so languages can be added without code;
   the engine follows the device's language list.
 - A leading wake word ("Veya, …") is ignored.
+- A small on-device model (0.2.5, about 6 MB) understands what the rules don't, including actions
+  apps add later, in about 3 ms. It learns from the choice you make when it had to ask.
+- Follow-ups change what Veya just did: "make it 20", "and Friday?", "no, dad".
 
 ### Answers on the phone
 - Battery, flashlight on and off, time, date, device and Android version.
@@ -38,6 +41,18 @@ First release.
 - Discovers which installed apps can do each task through standard Android intents; choose the
   app Veya uses for each task on the home screen, or name one in the request.
 
+### Voice and the assist gesture
+- Hold the power button (or swipe from a corner) with Veya as your digital assistant: the orb
+  listens over whatever you're in, and can use the screen you're on (you can turn that off).
+- Speech uses the phone's own on-device recognizer; replies can be spoken.
+- Safe things work on the lock screen (time, timers, torch, battery, sums); the rest waits for
+  unlock.
+
+### Other apps
+- Veya reads the shortcuts and App Actions installed apps already declare, so "open selfie in
+  camera" or "start a run in <fitness app>" work without the app knowing about Veya.
+- Pick which app handles each kind of task, or name one in the request.
+
 ### Summarize, search and compose
 - Summarize long text, search across the phone and connected apps, and compose message and email
   drafts that open in your own app. Drafts and summaries use Veya's rules and can use an
@@ -56,9 +71,10 @@ First release.
   this one.
 
 ### Home and history
-- Home shows what Veya can do with an example for each capability, the apps sharing with Veya and
-  recent questions; "Try it" fills in an example without sending it.
-- Conversations are kept on the phone and can be deleted.
+- Home is the orb, a greeting and a few suggestions, which learn what you usually do at this time
+  of day. "What I can do" lists every capability with an example to try.
+- Conversations are grouped by day; swipe to delete, or keep them for 30 days, 3 months or forever.
+- "What Veya knows" lists everything kept on the phone, with a delete button for each.
 
 ### Privacy
 - No `INTERNET` permission, no accounts, ads or analytics. See `PrivacyPolicy.md`.

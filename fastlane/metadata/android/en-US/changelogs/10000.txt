@@ -1,9 +1,10 @@
-First release of Veya, the on-device assistant.
+Veya 1.0, the assistant that stays on your phone.
 
-- Timers, alarms, directions, music, photos, events, calls and texts, done in your own apps
-- Sums, unit conversions and date questions, answered instantly
-- Call or text people by name; ask what is on your calendar
-- Summarize, search and compose drafts on the phone
-- Choose which app Veya uses for each task
+- Hold power to talk to it over any app
+- Timers, alarms, calls, texts, music, directions, in your own apps
+- Sums, conversions, dates and your calendar, answered instantly
+- Uses the shortcuts your apps already have
+- "make it 20" changes what it just did
+- Learns what you usually do, on the phone
 
-No internet permission: Veya sends nothing anywhere.
+No internet permission. Nothing leaves the phone.

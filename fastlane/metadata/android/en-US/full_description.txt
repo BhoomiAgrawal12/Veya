@@ -1,27 +1,23 @@
-Veya is an assistant that lives entirely on your phone. Type what you want and Veya does it straight away, either by answering itself or by opening one of your apps with the request filled in.
+Veya is an assistant that stays on your phone. Hold the power button, say what you want, and it's done, either answered right there or handed to an app you already have.
 
-Veya does not have the internet permission. It never sends what you type, or anything it reads, anywhere.
+It has no internet permission. Nothing you say or type, and nothing it reads, ever leaves the phone.
 
-What you can ask
-• Clock: "set a timer for 5 minutes", "wake me up at 7", "show my alarms"
-• Places and the web: "navigate to the station", "search the web for pasta recipes"
-• Media and camera: "play some jazz", "take a photo", "record a voice note"
-• Calendar: "what's my next meeting", "am I free on Friday", "add lunch with Alex tomorrow at 1pm"
-• People: "call Sam Lee", "text mom saying hi"
-• Sums and conversions: "what's 18% of 240", "square root of 81", "5 miles in km"
-• Dates: "how many days until Christmas", "what date is 3 weeks from now"
-• Your phone: battery, flashlight, time, date, opening apps and settings pages
-• Summarize long text, search across your phone, and compose message or email drafts
+Things to try
+• "set a timer for 10 minutes", "wake me up at 7"
+• "text mom I'm on my way", "call Sam"
+• "what's my next meeting", "am I free on Friday"
+• "navigate to the station", "play some jazz", "take a selfie"
+• "what's 18% of 240", "5 miles in km", "how many days until Christmas"
+• "turn on the flashlight", "what's my battery", "open wifi settings"
+• then "make it 20" or "no, dad" to change what it just did
 
-Works with the apps you already have
-Veya finds out what your installed apps can do through standard Android features and uses them for you. Choose which app Veya uses for each kind of task, or name one in your request. Apps that support Veya can also answer questions from their own data, once you turn them on.
+Works with your apps
+Veya uses the shortcuts and actions your installed apps already offer, so it can open a selfie in your camera or start a run in your fitness app. Pick which app it uses for each job, or just name one. Apps built with the Veya SDK can also answer from their own data, once you turn them on.
 
-Clear and predictable
-Veya understands requests with fast on-device rules instead of a chatbot. If a request could mean two things, it asks which one you meant; if a detail is missing, it asks for it. Calls, texts and emails are only ever opened for you to confirm, never sent by Veya.
+Fast, and it asks instead of guessing
+Requests are understood on the phone in a few milliseconds. If something could mean two things, Veya asks. Calls, texts and emails always open for you to send; Veya never sends them itself.
 
-Private by design
-• No internet permission, no accounts, no ads, no analytics, no tracking
-• Contacts and calendar are read only when you ask, only on the phone
-• Connected apps stay off until you turn each one on
+Learns you, on the phone
+Suggestions follow what you usually do at this time of day. When you correct it, it remembers. You can see and delete everything it keeps under "What Veya knows".
 
-Free and open source under the GNU AGPL v3 or later.
+No ads, no accounts, no tracking. Free and open source (GNU AGPL v3 or later).
