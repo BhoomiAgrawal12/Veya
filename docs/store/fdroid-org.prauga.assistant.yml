@@ -22,7 +22,7 @@ Builds:
     srclibs:
       - VeyaSdk@65238ffbb7c9ad1545901a3c8206755291e8cce4
       - VeyaModel@618a7373a46ec91bcb35ca6ca1e60783b9c2834a
-      - PvotLib@bf08642377f81fbe7d6017dbe4a4f58d8ce71679
+      - PvotLib@ec0186792b9b0006dc627b56acf76a0eaa39edd2
     prebuild:
       - sed -i -e 's#maven("https://pvot-oss.github.io/PvotLib/maven") {#mavenLocal {#' ../settings.gradle.kts
       - pushd $$PvotLib$$ && gradle publishToMavenLocal && popd
