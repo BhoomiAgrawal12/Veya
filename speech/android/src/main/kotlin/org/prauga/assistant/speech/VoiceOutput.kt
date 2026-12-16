@@ -16,7 +16,13 @@ interface VoiceOutput {
      * Speaks [text] with the voice named [voiceName], or the engine's default when that is null or
      * gone. Says nothing when no voice that works offline is installed.
      */
-    fun speak(text: String, voiceName: String?)
+    fun speak(text: String, voiceName: String?) = speak(listOf(Phrase(text)), voiceName)
+
+    /**
+     * Speaks [phrases] in order, each at its own pitch and pace, then calls [onDone] on the main
+     * thread, also when nothing could be said.
+     */
+    fun speak(phrases: List<Phrase>, voiceName: String?, onDone: (() -> Unit)? = null)
 
     fun stop()
 }
