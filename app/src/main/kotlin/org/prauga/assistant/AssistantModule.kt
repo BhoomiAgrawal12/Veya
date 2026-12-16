@@ -48,6 +48,7 @@ import org.prauga.assistant.memory.Moment
 import org.prauga.assistant.memory.RoomAccessLog
 import org.prauga.assistant.memory.RoomHabits
 import org.prauga.assistant.memory.RoomMyInformationStore
+import org.prauga.assistant.model.LearningSettings
 import org.prauga.assistant.platform.android.AndroidPlatformGate
 import org.prauga.assistant.platform.android.DeviceHandlers
 import org.prauga.assistant.platform.android.appfunctions.AppFunctionHandler
@@ -195,6 +196,7 @@ object AssistantModule {
         writer: Writer,
         installed: InstalledActions,
         functions: InstalledFunctions,
+        learning: LearningSettings,
     ): LoadedUnderstanding {
         val lexicon by lazy {
             val locales = context.resources.configuration.locales
@@ -220,6 +222,7 @@ object AssistantModule {
             corrections = CorrectionMemory(CorrectionMemory.needsConfirmation()),
             storage = CorrectionFile(File(context.noBackupFilesDir, CORRECTIONS_FILE)),
             personal = PersonalLayer(AdapterFile(File(context.noBackupFilesDir, ADAPTER_FILE))),
+            learns = { learning.fromChoices.value },
         )
     }
 
@@ -323,6 +326,11 @@ object AssistantModule {
     @Singleton
     fun accessLog(memory: MemoryEngine, @ApplicationScope scope: CoroutineScope): RoomAccessLog =
         memory.accessLog(scope)
+
+    @Provides
+    @Singleton
+    fun learningSettings(@ApplicationContext context: Context): LearningSettings =
+        LearningSettings(context)
 
     @Provides
     @Singleton

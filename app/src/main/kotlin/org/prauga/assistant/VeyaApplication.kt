@@ -18,6 +18,7 @@ import org.prauga.assistant.memory.HistoryRetention
 import org.prauga.assistant.memory.RoomAccessLog
 import org.prauga.assistant.memory.RoomHabits
 import org.prauga.assistant.memory.RoomMyInformationStore
+import org.prauga.assistant.model.LearningSchedule
 import org.prauga.assistant.model.WarmUpSchedule
 import org.prauga.assistant.platform.binder.LiveProviders
 import org.prauga.assistant.platform.binder.PackageChanges
@@ -43,6 +44,9 @@ class VeyaApplication : Application() {
     @Inject lateinit var engines: LanguageEngines
 
     @Inject lateinit var warmUp: WarmUpSchedule
+
+    @Inject lateinit var learning: LearningSchedule
+
     @Inject lateinit var myInformation: RoomMyInformationStore
 
     @Inject lateinit var retention: HistoryRetention
@@ -70,6 +74,7 @@ class VeyaApplication : Application() {
         installedFunctions.refresh()
         packageChanges.watch(installedFunctions::refresh)
         warmUp.start()
+        learning.start()
     }
 
     /** Veya has no WorkManager: old items go when the app starts and once a day while it runs. */
