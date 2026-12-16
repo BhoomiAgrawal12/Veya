@@ -22,18 +22,21 @@ Apps using the Veya SDK pin Veya's signing certificate. After Play App Signing, 
 SHA-256 of the **app signing key** from the Console, not your upload key.
 
 Veya's release APK requests only: `READ_CONTACTS`, `READ_CALENDAR`, `RECORD_AUDIO`, `SET_ALARM`,
-`POST_NOTIFICATIONS` (quiet notes and suggestions from connected apps, off until the user turns them
-on per app), its own
+`POST_NOTIFICATIONS` (reminder calls the user sets, and quiet notes and suggestions from connected
+apps, off until the user turns them on per app), `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`
+and `RECEIVE_BOOT_COMPLETED` (reminder calls), its own
 signature permission `org.prauga.assistant.permission.BIND_CONTEXT_PROVIDER`, and the AndroidX
 `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It does **not** request `INTERNET`,
 `QUERY_ALL_PACKAGES`, SMS, call log, location or storage permissions. Every build writes its list to
 `app/build/permissions/<variant>.txt` and fails if `INTERNET` appears.
 
 None of these permissions is on Play's restricted list that needs the Permissions Declaration Form
-(SMS, Call Log, All files access, `QUERY_ALL_PACKAGES`, background location, and so on). Contacts and
-calendar are still runtime ("dangerous") permissions that reviewers check against the listing and
-the Data safety form, so the texts below are for the app content questions, the review notes and
-any policy follow-up.
+(SMS, Call Log, All files access, `QUERY_ALL_PACKAGES`, background location, and so on). Two need a
+declaration of their own under App content: `USE_FULL_SCREEN_INTENT` (the full-screen intent
+declaration) and, should the Console ask, `SCHEDULE_EXACT_ALARM` (texts below). Veya does not use
+`USE_EXACT_ALARM`. Contacts and calendar are still runtime ("dangerous") permissions that reviewers
+check against the listing and the Data safety form, so the texts below are for the app content
+questions, the review notes and any policy follow-up.
 
 ## READ_CONTACTS
 
@@ -88,6 +91,52 @@ any policy follow-up.
 
 **User-initiated:** yes.
 
+## SCHEDULE_EXACT_ALARM
+
+**Core functionality:** Reminder calls: the user asks Veya to call them at a time ("call me at 6 to
+remind me about the dentist") and the phone rings at that minute.
+
+**Declaration text (draft):**
+
+> Veya is an assistant whose reminder calls are user-set: the user asks Veya to call them at a time
+> they name, and the phone rings like an incoming call at that minute so they can hear the reminder.
+> A call that comes minutes late defeats its purpose (leaving for an appointment, taking food out of
+> the oven), so Veya schedules one exact alarm per reminder with `setAlarmClock`, which also shows
+> the user the upcoming alarm. Veya asks for the special access only through Android's own settings
+> page, offered once in the conversation after the user sets a reminder, and keeps working without
+> it: the reminder then rings within Android's inexact window and Veya tells the user so. Veya sets
+> no exact alarms for anything the user did not ask for. It does not request `USE_EXACT_ALARM`.
+
+**User-initiated:** yes.
+
+## USE_FULL_SCREEN_INTENT
+
+**Core functionality:** Reminder calls ring like an incoming call, over the lock screen, at the time
+the user asked for.
+
+**Declaration text (draft):**
+
+> Veya's reminder calls are alarms the user sets by asking ("ring me in 20 minutes about the oven").
+> When one is due, Veya shows an incoming-call style notification with Answer and Decline, with the
+> ringtone, and uses a full-screen intent so the call shows over the lock screen like an alarm or a
+> call, which is how the user expects to be reached at that moment. Answering shows the reminder
+> and offers only snooze and done; nothing else in the app is reachable from it while the phone is
+> locked. The full-screen intent is used for no other notification. Where Android does not allow
+> it, the same call shows as a heads-up notification instead, and Veya offers once to open the
+> settings page that allows it.
+
+**User-initiated:** yes, every call is one the user set.
+
+## RECEIVE_BOOT_COMPLETED
+
+**Core functionality:** Reminder calls survive a restart.
+
+**Justification text:**
+
+> Android clears alarms when the phone restarts. Veya listens for the restart (and for clock, time
+> zone and exact-alarm permission changes) only to set the alarms for reminder calls the user
+> already set; it starts no service and does nothing else.
+
 ## Digital assistant role
 
 Veya offers to become the phone's digital assistant (`VoiceInteractionService`, assist gesture).
@@ -116,9 +165,9 @@ give the justification above if a reviewer asks.
 
 ## Data safety form
 
-- **Does the app collect or share user data?** No. Contacts, calendar events, what the user says
-  and the text on screen are processed only on the device and never transmitted (Play does not count
-  on-device processing as collection). Android backup copies only Veya's settings; conversations,
+- **Does the app collect or share user data?** No. Contacts, calendar events, what the user says,
+  reminders and the text on screen are processed and kept only on the device and never transmitted
+  (Play does not count on-device processing as collection). Android backup copies only Veya's settings; conversations,
   personal data, habits and anything apps shared are excluded.
 - **Is data encrypted in transit?** Not applicable: the app makes no network connections.
 - **Can users request deletion?** Yes: "What Veya knows" deletes each kind of stored data, and
