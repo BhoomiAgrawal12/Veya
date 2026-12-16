@@ -20,6 +20,8 @@ private constructor(
     val myInformation: RoomMyInformationStore =
         RoomMyInformationStore(database.myInformation(), clock)
 
+    val reminders: RoomReminderStore = RoomReminderStore(database.reminders(), clock)
+
     val retention: HistoryRetention = HistoryRetention(database.conversations(), preferences, clock)
 
     fun donatedContext(
@@ -42,7 +44,10 @@ private constructor(
     }
 
     companion object {
-        /** The database of conversations, My information, shared items and the access log. */
+        /**
+         * The database of conversations, My information, reminders, shared items and the access
+         * log.
+         */
         const val DATABASE = MemoryDatabase.NAME
 
         fun create(context: Context): MemoryEngine =

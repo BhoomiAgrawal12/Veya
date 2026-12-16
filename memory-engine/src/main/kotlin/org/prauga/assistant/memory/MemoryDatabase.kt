@@ -20,8 +20,9 @@ import androidx.room.RoomDatabase
             RelationEntity::class,
             AccessLogEntity::class,
             HabitEventEntity::class,
+            ReminderEntity::class,
         ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations =
         [
@@ -29,6 +30,7 @@ import androidx.room.RoomDatabase
             AutoMigration(from = 2, to = 3),
             AutoMigration(from = 3, to = 4),
             AutoMigration(from = 4, to = 5),
+            AutoMigration(from = 5, to = 6),
         ],
 )
 internal abstract class MemoryDatabase : RoomDatabase() {
@@ -41,6 +43,8 @@ internal abstract class MemoryDatabase : RoomDatabase() {
     abstract fun accessLog(): AccessLogDao
 
     abstract fun habits(): HabitDao
+
+    abstract fun reminders(): ReminderDao
 
     companion object {
         const val NAME = "memory.db"

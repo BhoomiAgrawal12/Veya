@@ -100,6 +100,26 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun habitsSurviveTheMoveToVersionSix() {
+        helper.createDatabase(NAME, 5).use { db ->
+            db.execSQL(
+                "INSERT INTO habit_events (intentId, action, ranAt, partOfDay, weekend) " +
+                    "VALUES ('device.torch.on', '', 1, 'NIGHT', 0)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 6, true).use { db ->
+            db.query("SELECT COUNT(*) FROM habit_events").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(1, cursor.getInt(0))
+            }
+            db.query("SELECT COUNT(*) FROM reminders").use { cursor ->
+                cursor.moveToFirst()
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

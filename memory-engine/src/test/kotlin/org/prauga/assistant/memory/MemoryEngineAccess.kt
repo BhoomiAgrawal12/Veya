@@ -8,4 +8,7 @@ internal object MemoryEngineAccess {
 
     fun myInformation(memory: MemoryEngine): RoomMyInformationStore =
         RoomMyInformationStore(memory.databaseForTests().myInformation()) { 0L }
+
+    fun reminders(memory: MemoryEngine): RoomReminderStore =
+        RoomReminderStore(memory.databaseForTests().reminders()) { 0L }
 }
