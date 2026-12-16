@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.prauga.assistant.speech.OfflineVoice
+import org.prauga.assistant.speech.Phrase
 import org.prauga.assistant.speech.SpeakReplies
 import org.prauga.assistant.speech.VoiceOutput
 import org.robolectric.RobolectricTestRunner
@@ -70,8 +71,9 @@ class ReplyVoiceTest {
 
         override fun load() = Unit
 
-        override fun speak(text: String, voiceName: String?) {
-            spoken += text to voiceName
+        override fun speak(phrases: List<Phrase>, voiceName: String?, onDone: (() -> Unit)?) {
+            spoken += phrases.joinToString(" ") { it.text } to voiceName
+            onDone?.invoke()
         }
 
         override fun stop() = Unit

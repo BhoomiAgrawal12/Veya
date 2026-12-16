@@ -44,6 +44,7 @@ import org.prauga.assistant.memory.HabitPrior
 import org.prauga.assistant.memory.Moment
 import org.prauga.assistant.memory.PartOfDay
 import org.prauga.assistant.speech.OfflineVoice
+import org.prauga.assistant.speech.Phrase
 import org.prauga.assistant.speech.SpeakReplies
 import org.prauga.assistant.speech.VoiceEvent
 import org.prauga.assistant.speech.VoiceFailure
@@ -333,8 +334,9 @@ class ConversationViewModelTest {
 
         override fun load() = Unit
 
-        override fun speak(text: String, voiceName: String?) {
-            spoken += text
+        override fun speak(phrases: List<Phrase>, voiceName: String?, onDone: (() -> Unit)?) {
+            spoken += phrases.joinToString(" ") { it.text }
+            onDone?.invoke()
         }
 
         override fun stop() = Unit

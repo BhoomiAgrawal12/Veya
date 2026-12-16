@@ -116,15 +116,17 @@ private fun AskSheet(opened: ConversationEvent.Screen?, onClose: () -> Unit) {
         typed || !voice || (state.prompt != null && state.prompt !is ConversationPrompt.Offer)
     var focus by rememberSaveable { mutableStateOf(false) }
     var started by rememberSaveable { mutableStateOf(false) }
+    val greeting = stringResource(R.string.voice_greeting)
     LaunchedEffect(Unit) {
         if (started) return@LaunchedEffect
         started = true
         if (opened != null) conversation.onEvent(opened)
-        if (voice) conversation.onEvent(ConversationEvent.StartListening)
+        if (voice) conversation.onEvent(ConversationEvent.Greet(greeting))
     }
     if (!typing) {
         VoiceOverlay(
             state,
+            greeting = greeting,
             onOrb = {
                 conversation.onEvent(
                     if (state.voice.listening) ConversationEvent.FinishListening
@@ -207,9 +209,10 @@ internal fun VoiceOverlay(
     onOrb: () -> Unit,
     onType: () -> Unit,
     onClose: () -> Unit,
+    greeting: String = "",
 ) {
     val voice = state.voice
-    val said = spoken(state)
+    val said = spoken(state, greeting)
     Box(
         Modifier.fillMaxSize()
             .clickable(
@@ -252,15 +255,19 @@ internal fun VoiceOverlay(
     }
 }
 
-/** What the overlay shows: the words heard so far while listening, else Veya's answer. */
+/**
+ * What the overlay shows: the words heard so far while listening, else Veya's answer, else the
+ * greeting it says before it starts listening.
+ */
 @Composable
-private fun spoken(state: ConversationUiState): String {
+private fun spoken(state: ConversationUiState, greeting: String): String {
     val voice = state.voice
     if (voice.listening) return voice.heard.ifEmpty { stringResource(R.string.voice_listening) }
     return when (val last = state.entries.lastOrNull()) {
         is ConversationEntry.Reply -> last.text
         is ConversationEntry.Failure -> last.text
         is ConversationEntry.Unanswered -> stringResource(last.text)
+        null -> greeting
         else -> ""
     }
 }

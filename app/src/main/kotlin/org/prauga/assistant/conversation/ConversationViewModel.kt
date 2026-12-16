@@ -32,6 +32,7 @@ import org.prauga.assistant.core.IntentChoice
 import org.prauga.assistant.core.MessageKind
 import org.prauga.assistant.core.StoredMessage
 import org.prauga.assistant.platform.binder.ContextWarmUp
+import org.prauga.assistant.speech.Tone
 import org.prauga.assistant.speech.VoiceEvent
 import org.prauga.assistant.speech.VoiceFailure
 import org.prauga.assistant.speech.VoiceInput
@@ -118,6 +119,7 @@ constructor(
             ConversationEvent.NewConversation -> switchTo(null)
             is ConversationEvent.Open -> switchTo(event.conversationId)
             ConversationEvent.StartListening -> startListening()
+            is ConversationEvent.Greet -> replyVoice.greet(event.text, ::startListening)
             ConversationEvent.FinishListening -> voiceInput.finish()
             ConversationEvent.CancelListening -> stopListening(failure = null)
             ConversationEvent.MicrophoneDenied -> stopListening(VoiceFailure.NO_PERMISSION)
@@ -212,9 +214,12 @@ constructor(
             is AssistantEvent.TurnStarted -> savedState[KEY_CONVERSATION] = event.conversationId
             is AssistantEvent.Reply -> {
                 session.update { it.copy(lastReplyLatencyMillis = event.elapsedMillis) }
-                speak(event.text)
+                speak(
+                    event.text,
+                    if (event.intentId.startsWith(SMALL_TALK)) Tone.WARM else Tone.ANSWER,
+                )
             }
-            is AssistantEvent.ActionFailed -> speak(event.text)
+            is AssistantEvent.ActionFailed -> speak(event.text, Tone.APOLOGY)
             is AssistantEvent.Unanswered -> Unit
             is AssistantEvent.NeedsUnlock ->
                 session.update { it.copy(prompt = ConversationPrompt.Unlock(event.choice)) }
@@ -223,7 +228,7 @@ constructor(
                     it.copy(prompt = ConversationPrompt.Permission(event.choice, event.permissions))
                 }
             is AssistantEvent.Clarify -> {
-                event.question?.let(::speak)
+                event.question?.let { speak(it, Tone.QUESTION) }
                 session.update {
                     it.copy(
                         prompt =
@@ -236,7 +241,7 @@ constructor(
                     it.copy(prompt = event.choices.ifEmpty { null }?.let(ConversationPrompt::Offer))
                 }
             is AssistantEvent.MissingDetail -> {
-                event.parameter.question?.let(::speak)
+                event.parameter.question?.let { speak(it, Tone.QUESTION) }
                 session.update {
                     it.copy(
                         prompt =
@@ -251,7 +256,8 @@ constructor(
         }
     }
 
-    private fun speak(text: String) = replyVoice.reply(text, session.value.askedByVoice)
+    private fun speak(text: String, tone: Tone) =
+        replyVoice.reply(text, session.value.askedByVoice, tone)
 
     override fun onCleared() {
         replyVoice.stop()
@@ -279,6 +285,7 @@ constructor(
         /** The span `:macrobenchmark` reads to time a request until Veya has acted on it. */
         const val TURN_TRACE = "veya.turn"
         const val KEY_CONVERSATION = "conversation"
+        const val SMALL_TALK = "talk."
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }
