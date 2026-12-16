@@ -4,6 +4,7 @@
 package org.prauga.assistant.knows
 
 import org.prauga.assistant.context.MyInformation
+import org.prauga.assistant.context.Reminder
 import org.prauga.assistant.memory.AccessSummary
 import org.prauga.assistant.memory.Habit
 import org.prauga.assistant.memory.PartOfDay
@@ -20,6 +21,7 @@ data class KnowsUiState(
     /** Requests the user taught Veya by picking the right action after a miss. */
     val learned: Int = 0,
     val habits: List<HabitShown> = emptyList(),
+    val reminders: List<Reminder> = emptyList(),
 )
 
 /** One habit as its handler names it; [label] is null when Veya can no longer run it. */

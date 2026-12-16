@@ -20,6 +20,7 @@ import org.prauga.assistant.IoDispatcher
 import org.prauga.assistant.LearnedCorrections
 import org.prauga.assistant.capabilities.PreferredApps
 import org.prauga.assistant.context.MyInformationStore
+import org.prauga.assistant.context.ReminderStore
 import org.prauga.assistant.intent.LanguageEngines
 import org.prauga.assistant.memory.DonatedContextStore
 import org.prauga.assistant.memory.HistoryRetention
@@ -40,6 +41,7 @@ constructor(
     private val signals: SignalStore,
     private val learned: LearnedCorrections,
     private val habits: RoomHabits,
+    private val reminders: ReminderStore,
     engines: LanguageEngines,
     vocabulary: VocabularyStore,
     @param:IoDispatcher private val io: CoroutineDispatcher,
@@ -65,6 +67,7 @@ constructor(
             ) { state, shown ->
                 state.copy(habits = shown)
             }
+            .combine(reminders.current) { state, list -> state.copy(reminders = list) }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -89,6 +92,8 @@ constructor(
             KnowsEvent.ForgetLearned ->
                 viewModelScope.launch { withContext(io) { learned.forget() } }
             KnowsEvent.ForgetHabits -> viewModelScope.launch { withContext(io) { habits.clear() } }
+            is KnowsEvent.DeleteReminder ->
+                viewModelScope.launch { withContext(io) { reminders.remove(event.id) } }
         }
     }
 

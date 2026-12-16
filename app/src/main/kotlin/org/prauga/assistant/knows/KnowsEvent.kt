@@ -15,4 +15,6 @@ sealed interface KnowsEvent {
     data object ForgetLearned : KnowsEvent
 
     data object ForgetHabits : KnowsEvent
+
+    data class DeleteReminder(val id: Long) : KnowsEvent
 }

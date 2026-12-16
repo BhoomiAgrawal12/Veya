@@ -71,6 +71,11 @@ fun KnowsScreen(
             }
             item(key = "apps") { Apps(state.apps, ask) }
             item(key = "habits") { Habits(state.habits) }
+            item(key = "reminders") {
+                Reminders(state.reminders) { title, body, event ->
+                    ask(Deletion(title, body, event))
+                }
+            }
             item(key = "stored") { Stored(state, ask) }
         }
     }
@@ -256,7 +261,7 @@ private fun counted(@PluralsRes plural: Int, count: Int): String =
     else pluralStringResource(plural, count, count)
 
 @Composable
-private fun DeleteButton(what: String, onClick: () -> Unit) {
+internal fun DeleteButton(what: String, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
             painterResource(R.drawable.ic_delete),
@@ -266,7 +271,7 @@ private fun DeleteButton(what: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Empty(title: String, note: String) {
+internal fun Empty(title: String, note: String) {
     Column(verticalArrangement = Arrangement.spacedBy(PvotSpacing.S)) {
         GroupHeading(title)
         GroupNote(note)

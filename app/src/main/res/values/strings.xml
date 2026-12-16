@@ -315,4 +315,11 @@
     <string name="reminder_call_decline">Decline</string>
     <string name="reminder_call_snooze">Snooze 10 min</string>
     <string name="reminder_call_done_action">Done</string>
+    <string name="knows_reminders_title">Reminders</string>
+    <string name="knows_reminders_none">No reminders. Ask “call me at 6 about the dentist”.</string>
+    <string name="knows_reminders_body">Veya keeps each reminder on this phone until you say it\'s done or delete it here.</string>
+    <string name="knows_reminder_line">Remind you %1$s</string>
+    <string name="knows_reminder_plain">A call, with no reason given</string>
+    <string name="knows_reminder_missed">%1$s · missed</string>
+    <string name="knows_reminder_delete_body">Veya won\'t call you about it. This can\'t be undone.</string>
 </resources>
