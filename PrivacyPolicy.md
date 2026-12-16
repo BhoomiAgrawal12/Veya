@@ -112,6 +112,14 @@ All of it is kept in the app's private storage on your phone:
   it remembers that request and your choice (and, when the understanding model is present, a list
   of numbers the model computed from the request), at most 500 of them, so it understands you next
   time. You can forget them all on the On-device model screen, or under "What Veya knows".
+- **How you phrase things**: at most once a night, while the phone charges and is idle, Veya uses
+  those choices (and, weakly, how often you run each action) to learn a small set of numbers, a few
+  kilobytes, that help it understand new requests worded the way you word them. Before using a new
+  set it tests it on requests built into the app and on some of your choices it held back; if the
+  new set does worse, Veya keeps the one it had, and it keeps the one before to go back to. "What
+  Veya knows" shows when it last learned and from how many choices. Turn off "Learn from my
+  choices" on the On-device model screen and Veya stops recording choices and learning from them.
+  "Forget what you taught Veya" deletes the choices and everything learned from them.
 - **What Veya read from connected apps**: for each app, which kinds of data Veya used to answer
   you (such as "messages") and how many items, with the time. Never what the items said. These
   notes are kept for 30 days, and the "What Veya knows" screen on the Privacy screen lists them
@@ -162,9 +170,9 @@ you why it could not answer.
 ## Backups
 
 Veya leaves what it knows about you out of Android's cloud backup and out of a transfer to a new
-phone: conversations, My information, reminders, the data, words, actions and signals connected apps shared,
-the notes of what Veya read, your habits, and what you taught Veya never leave the phone that way, and neither
-does an imported model.
+phone: conversations, My information, reminders, the data, words, actions and signals connected
+apps shared, the notes of what Veya read, your habits, what you taught Veya and what it learned
+from it never leave the phone that way, and neither does an imported model.
 
 What Android may back up or transfer, following your device's backup settings, is your settings:
 your preferred apps, which connected apps you turned on and what they may share, and Veya's own
