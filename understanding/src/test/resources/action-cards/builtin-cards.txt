@@ -188,6 +188,21 @@ says: Remember who or where a person or place is to the user
 slots: value (text), relation (text)
 examples: remember that {value} is my {relation} | remember my {relation} is {value} | my {relation} is {value}
 
+action: reminder.cancel
+says: Cancel a reminder
+slots: subject (text)
+examples: cancel the {subject} reminder | cancel my reminder about {subject} | don't remind me about {subject}
+
+action: reminder.list
+says: Tell my reminders
+slots: none
+examples: what are my reminders | show my reminders | do i have any reminders
+
+action: reminder.set
+says: Call me with a reminder
+slots: subject (text)
+examples: remind me {subject} | call me {subject} | ring me {subject}
+
 action: search.phone
 says: Search your phone
 slots: query (text), app (text)

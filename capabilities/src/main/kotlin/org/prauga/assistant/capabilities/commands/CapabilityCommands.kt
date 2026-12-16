@@ -6,7 +6,13 @@ package org.prauga.assistant.capabilities.commands
 import android.content.Context
 import java.time.ZonedDateTime
 import org.prauga.assistant.capabilities.Capability
+import org.prauga.assistant.capabilities.reminders.CancelReminderCommand
+import org.prauga.assistant.capabilities.reminders.ReminderAccess
+import org.prauga.assistant.capabilities.reminders.ReminderAccessCommand
+import org.prauga.assistant.capabilities.reminders.ReminderCommand
+import org.prauga.assistant.capabilities.reminders.RemindersCommand
 import org.prauga.assistant.context.MyInformationStore
+import org.prauga.assistant.context.ReminderStore
 import org.prauga.assistant.intent.IntentHandler
 import org.prauga.assistant.understanding.Lexicon
 import org.prauga.assistant.understanding.Writer
@@ -21,6 +27,8 @@ object CapabilityCommands {
         writer: Writer = Writer.None,
         preferred: (Capability) -> String? = { null },
         myInformation: MyInformationStore? = null,
+        reminders: ReminderStore? = null,
+        reminderAccess: ReminderAccess? = null,
     ): List<IntentHandler> {
         val router = AppRouter(context, preferred)
         val relations = myInformation?.let { SavedRelations(it.current::value, lexicon) }
@@ -43,6 +51,23 @@ object CapabilityCommands {
             people +
             DraftMessageCommand(context, lexicon, texting, numbers) +
             EmailCommand.both(context, router, lexicon, emails, writer, relations) +
-            myInformation?.let { MyInformationCommand.all(context, lexicon, it) }.orEmpty()
+            myInformation?.let { MyInformationCommand.all(context, lexicon, it) }.orEmpty() +
+            reminderCommands(context, lexicon, now, reminders, reminderAccess)
+    }
+
+    private fun reminderCommands(
+        context: Context,
+        lexicon: Lexicon,
+        now: () -> ZonedDateTime,
+        store: ReminderStore?,
+        access: ReminderAccess?,
+    ): List<IntentHandler> {
+        if (store == null || access == null) return emptyList()
+        return listOf(
+            ReminderCommand(context, lexicon, store, access, now),
+            RemindersCommand(context, lexicon, store, now),
+            CancelReminderCommand(context, lexicon, store, now),
+            ReminderAccessCommand(context, access),
+        )
     }
 }

@@ -186,6 +186,9 @@ class ActionCardsTest {
                 "app.function",
                 "settings.find",
                 "follow.up",
+                "reminder.call.snooze",
+                "reminder.call.later",
+                "reminder.call.done",
             )
         val PHRASES_OF =
             mapOf(
@@ -236,6 +239,8 @@ class ActionCardsTest {
                 "date.until/subject" to "christmas",
                 "date.which/subject" to "christmas",
                 "calendar.day/subject" to "tomorrow",
+                "reminder.set/subject" to "at 6 about the dentist",
+                "reminder.cancel/subject" to "dentist",
             )
     }
 }

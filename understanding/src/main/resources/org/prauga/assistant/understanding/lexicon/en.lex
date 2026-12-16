@@ -401,7 +401,7 @@ in | on | with | using | via | through
 0.85 (add|schedule|plan|book) (?!(?:an? |the |my )?<event.not.title>\b){subject}
 
 [words event.not.title]   # "add an alarm for 7am" is an alarm, not an event called "an alarm"
-alarm | alarms | timer | timers
+alarm | alarms | timer | timers | reminder | reminders
 
 [intent command.call]
 0.95 (call|dial)( a number| someone| somebody| anyone| anybody| a contact)?
@@ -425,6 +425,60 @@ saying | that says | that | with
 [intent command.text]
 0.95 (text|message|sms)( to)? {number=\+?[\d(][\d ()-]*\d}(?:( saying| that says| that| with)?:? {subject})?
 0.95 send (a )?(text|message|sms) to {number=\+?[\d(][\d ()-]*\d}(?:( saying| that says| that| with)?:? {subject})?
+
+# ---------------------------------------------------------------------------------------------
+# Reminder calls: Veya keeps the reminder on the phone and rings at its time
+# ---------------------------------------------------------------------------------------------
+
+[words reminder.call.start]   # what may follow "call me" in a reminder, so "call me Al" stays a name
+at | in | on | by | around | after | tomorrow | tonight | today | this | next | noon | midnight
+about | to | and
+
+[words reminder.lead]   # dropped before what to be reminded of
+to remind me | and remind me | remind me | to tell me | and tell me | tell me | so i remember
+so i don't forget
+
+[words reminder.link]   # kept: the reminder reads "remind you about …", "remind you to …"
+about | to | that | of
+
+[words reminder.not.topic]   # words that don't tell one reminder from another
+the | a | an | my | about | to | that | of | for | reminder | reminders | call
+
+[words reminder.all]   # "cancel all reminders"
+all | every | all my | all of my | all the | all of the | everything
+
+[intent reminder.set]   # {subject} holds when and what in either order
+0.95 (set|add|create|make)( me)?( a| an)? (reminder|reminder call)
+0.95 remind me
+0.95 remind me {subject}
+0.95 (set|add|create|make)( me)?( a| an)? (reminder|reminder call)( for)? {subject}
+0.95 (call|ring|phone|buzz) me( back| again)? (?=(?:<reminder.call.start>)\b|\d){subject}
+
+[intent reminder.list]
+0.95 (what are|what're|what's|whats|show|list|read|tell me|check)( me)?( all)?( of)? my reminders
+0.95 (show|list|see|check|read)( me)?( the| all( of)?( the)?)? reminders
+0.95 (do i have|have i got|are there|have i set) any reminders( set)?
+0.95 (what|which) reminders (do i have|are set|have i set|are there)
+0.9 my reminders
+
+[intent reminder.cancel]   # {subject} names the reminder by its words
+0.95 (cancel|delete|remove|clear|forget|stop)( my| the| that| this)? (reminder|reminders|reminder call)
+0.95 (cancel|delete|remove|clear|forget|stop)( my| the| that| this)? (reminder|reminder call) (about|for|to|of|that) {subject}
+0.95 (cancel|delete|remove|clear|forget|stop)( my| the| that| this)? {subject} (reminder|reminders|reminder call)
+0.9 (don't|do not|no need to) remind me (about|to|of) {subject}
+
+[intent reminder.call.snooze]   # said while Veya calls with a reminder; {length} is how long
+0.95 (snooze|later|not now|in a bit|give me a minute|give me a few minutes|remind me later|call me later)
+0.95 snooze( it| that)?( for)? {length}
+0.95 (give me|wait)( another)? {length}
+
+[intent reminder.call.later]   # {when} is when to call again
+0.95 (call|ring|remind) me( again| back)? {when}
+0.95 (try|ask)( me)?( again)? {when}
+
+[intent reminder.call.done]
+0.95 (done|ok|okay|thanks|thank you|got it|i got it|will do|on it|i'm on it|sure|alright|all right|stop|dismiss|i know)( thanks| thank you)?
+0.9 (ok|okay|alright|all right|yes|yeah|yep),? (thanks|thank you|got it|will do|i'm on it|done)
 
 # ---------------------------------------------------------------------------------------------
 # Built-in answers: arithmetic. Symbols (+ - × ÷ * / ^ % ( )) work in every language.
@@ -1418,3 +1472,21 @@ slot relation: text
 example: remember that {value} is my {relation}
 example: remember my {relation} is {value}
 example: my {relation} is {value}
+
+[card reminder.set]
+says: Call me with a reminder
+example: remind me {subject}
+example: call me {subject}
+example: ring me {subject}
+
+[card reminder.list]
+says: Tell my reminders
+example: what are my reminders
+example: show my reminders
+example: do i have any reminders
+
+[card reminder.cancel]
+says: Cancel a reminder
+example: cancel the {subject} reminder
+example: cancel my reminder about {subject}
+example: don't remind me about {subject}

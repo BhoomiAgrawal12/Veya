@@ -190,4 +190,45 @@
     <string name="command_call_saved_done">Opening %3$s with your %1$s (%2$s, from My information) ready to call.</string>
     <string name="command_text_saved_done">Opening %3$s with a text to your %1$s (%2$s, from My information) ready to send.</string>
     <string name="command_map_saved_done">Showing %1$s, your %2$s, in %3$s.</string>
+    <string name="command_reminder_set">Set a reminder call</string>
+    <string name="command_reminder_list">Tell your reminders</string>
+    <string name="command_reminder_cancel">Cancel a reminder</string>
+    <string name="command_reminder_access">Let reminder calls ring on time</string>
+    <string name="reminder_when_question">When should I call you?</string>
+    <string name="reminder_about_question">What should I remind you about?</string>
+    <string name="reminder_about">about %1$s</string>
+    <string name="reminder_at_today">at %1$s</string>
+    <string name="reminder_at_tomorrow">tomorrow at %1$s</string>
+    <string name="reminder_at_day">on %1$s at %2$s</string>
+    <string name="reminder_set">I\'ll call you %1$s to remind you %2$s.</string>
+    <string name="reminder_set_plain">I\'ll call you %1$s.</string>
+    <string name="reminder_moved">Changed. %1$s</string>
+    <string name="reminder_inexact">Exact alarms are off for Veya, so the call may come a few minutes late.</string>
+    <string name="reminder_silent">Notifications are off for Veya, so the phone won\'t ring. Turn them on in Veya\'s app settings.</string>
+    <string name="reminder_access_question">To ring on the minute and over the lock screen, Veya needs these allowed. I\'ll only ask this once.</string>
+    <string name="reminder_access_exact">Allow exact alarms</string>
+    <string name="reminder_access_full_screen">Allow full-screen calls</string>
+    <string name="reminder_access_opened">Turn on the switch for Veya, then come back.</string>
+    <string name="reminder_access_already">That\'s already allowed.</string>
+    <string name="reminder_access_unavailable">This phone has no settings page for that.</string>
+    <string name="reminder_unclear">I couldn\'t tell when to call you.</string>
+    <string name="reminder_past">That time has already passed.</string>
+    <string name="reminders_none">You have no reminders.</string>
+    <plurals name="reminders_list">
+        <item quantity="one">You have %1$d reminder: %2$s.</item>
+        <item quantity="other">You have %1$d reminders: %2$s.</item>
+    </plurals>
+    <string name="reminder_item">%1$s %2$s</string>
+    <string name="reminder_item_missed">%1$s (missed)</string>
+    <string name="reminder_cancelled">Cancelled the reminder %1$s.</string>
+    <plurals name="reminders_cancelled">
+        <item quantity="one">Cancelled %1$d reminder.</item>
+        <item quantity="other">Cancelled all %1$d reminders.</item>
+    </plurals>
+    <string name="reminder_cancel_none">I couldn\'t find a reminder like that.</string>
+    <plurals name="reminders_match">
+        <item quantity="one">%1$d reminder matches.</item>
+        <item quantity="other">%1$d reminders match.</item>
+    </plurals>
+    <string name="reminder_cancel_which">Which one should I cancel?</string>
 </resources>
