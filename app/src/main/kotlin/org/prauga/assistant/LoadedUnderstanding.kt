@@ -18,11 +18,16 @@ import org.prauga.assistant.intent.Utterance
 import org.prauga.assistant.intent.Verdict
 import org.prauga.assistant.platform.binder.AppActionHandler
 import org.prauga.assistant.platform.binder.AppActions
+import org.prauga.assistant.understanding.model.Adapter
 import org.prauga.assistant.understanding.model.AppCard
 import org.prauga.assistant.understanding.model.CorrectionFile
 import org.prauga.assistant.understanding.model.CorrectionMemory
+import org.prauga.assistant.understanding.model.Example
+import org.prauga.assistant.understanding.model.Learning
 import org.prauga.assistant.understanding.model.ModelAction
 import org.prauga.assistant.understanding.model.ModelUnderstanding
+import org.prauga.assistant.understanding.model.PersonalLayer
+import org.prauga.assistant.understanding.model.Refit
 import timber.log.Timber
 
 /**
@@ -32,7 +37,9 @@ import timber.log.Timber
  * rules.
  *
  * It also keeps the user's [corrections] in [storage]: the model recalls those it read, and without
- * a model Veya still knows a request the user corrected by its words.
+ * a model Veya still knows a request the user corrected by its words. From them the [personal]
+ * layer learns the user's phrasings ([refit]). While [learns] is false, Veya learns nothing new
+ * from the user's choices but keeps using what it learned.
  */
 class LoadedUnderstanding(
     private val scope: CoroutineScope,
@@ -40,6 +47,8 @@ class LoadedUnderstanding(
     cards: Flow<List<AppCard>>,
     private val corrections: CorrectionMemory = CorrectionMemory(),
     private val storage: CorrectionFile? = null,
+    private val personal: PersonalLayer = PersonalLayer(),
+    private val learns: () -> Boolean = { true },
 ) : Understanding, LearnedCorrections {
     @Volatile private var model: ModelUnderstanding? = null
 
@@ -48,13 +57,21 @@ class LoadedUnderstanding(
 
     override val learned: StateFlow<Int> = corrections.count
 
+    override val learning: StateFlow<Learning?> = personal.learning
+
     init {
         scope.launch {
             changing.withLock { storage?.let { corrections.restore(it.read()) } }
             val loaded = usable("Understanding model unusable") { load() } ?: return@launch
             changing.withLock {
-                if (corrections.keepVectorsOf(loaded.version)) save()
+                val stale = corrections.keepVectorsOf(loaded.version)
+                val embedded =
+                    corrections.embedMissing(loaded.version) { text ->
+                        usable("Correction not embedded") { loaded.embed(Utterance(text)) }
+                    }
+                if (stale || embedded) save()
                 loaded.useCorrections(corrections.all, corrections::asks)
+                personal.restore(loaded.version)?.let(loaded::useAdapter)
                 model = loaded
             }
             cards.distinctUntilChanged().collect { cards ->
@@ -86,6 +103,7 @@ class LoadedUnderstanding(
      * Remembers the correction off the caller's thread, with the model's embedding if it has one.
      */
     override fun learn(utterance: Utterance, intentId: String, fixed: Map<String, String>) {
+        if (!learns()) return
         scope.launch {
             changing.withLock {
                 val current = model
@@ -104,7 +122,32 @@ class LoadedUnderstanding(
             changing.withLock {
                 corrections.forget()
                 model?.useCorrections(emptyList(), corrections::asks)
+                model?.useAdapter(null)
                 storage?.delete()
+                personal.forget()
+            }
+        }
+    }
+
+    /**
+     * Learns the user's phrasings from their corrections when [PersonalLayer.due], with how often
+     * they ran each action ([habits], by [Adapter.key]) as a weak prior; a new adapter is used only
+     * once it passed its exam. Takes about a second: never call it on the main thread. Null without
+     * a model or while Veya may not learn.
+     */
+    suspend fun refit(habits: Map<String, Int>): Refit? {
+        if (!learns()) return null
+        val current = model ?: return null
+        return changing.withLock {
+            if (!personal.due(corrections.all)) return@withLock Refit.NotDue
+            usable("Personal layer not learned") {
+                val golden =
+                    PersonalLayer.goldenRequests().mapNotNull { (text, action) ->
+                        current.embed(Utterance(text))?.let { Example(it, action) }
+                    }
+                personal
+                    .refit(current.space, current.version, corrections.all, golden, habits)
+                    .also { if (it is Refit.Learned) current.useAdapter(it.adapter) }
             }
         }
     }

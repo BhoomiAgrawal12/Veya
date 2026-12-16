@@ -20,12 +20,17 @@ import org.prauga.assistant.platform.binder.AppAction
 import org.prauga.assistant.platform.binder.AppActionHandler
 import org.prauga.assistant.platform.binder.AppActions
 import org.prauga.assistant.understanding.CardSlot
+import org.prauga.assistant.understanding.model.Adapter
+import org.prauga.assistant.understanding.model.AdapterFile
 import org.prauga.assistant.understanding.model.AppCard
 import org.prauga.assistant.understanding.model.CorrectionFile
 import org.prauga.assistant.understanding.model.CorrectionMemory
 import org.prauga.assistant.understanding.model.Encoder
+import org.prauga.assistant.understanding.model.Learning
 import org.prauga.assistant.understanding.model.ModelAction
 import org.prauga.assistant.understanding.model.ModelUnderstanding
+import org.prauga.assistant.understanding.model.PersonalLayer
+import org.prauga.assistant.understanding.model.Refit
 
 class LoadedUnderstandingTest {
     private val note =
@@ -124,7 +129,7 @@ class LoadedUnderstandingTest {
     }
 
     @Test
-    fun aNewModelDropsTheVectorsOfTheOldOne() = runTest {
+    fun aNewModelReadsTheCorrectionsOfTheOldOneAgain() = runTest {
         val directory = Files.createTempDirectory("corrections").toFile()
         val file = CorrectionFile(File(directory, "corrections.bin"))
         val old =
@@ -149,9 +154,64 @@ class LoadedUnderstandingTest {
                 file,
             )
         testScheduler.runCurrent()
-        assertEquals(null, file.read().single().vector)
-        assertEquals(BATTERY, (next.understand(Utterance("battery now")) as Verdict.Act).intentId)
+        assertEquals("b", file.read().single().version)
         assertEquals(TORCH, (next.understand(Utterance("battery pls")) as Verdict.Act).intentId)
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun withLearningOffNoChoiceIsRecorded() = runTest {
+        val understanding =
+            LoadedUnderstanding(
+                backgroundScope,
+                { model(OneActionEncoder(), "a") },
+                flowOf(emptyList()),
+                learns = { false },
+            )
+        testScheduler.runCurrent()
+        understanding.learn(Utterance("make it brighter"), TORCH, emptyMap())
+        testScheduler.runCurrent()
+        assertEquals(0, understanding.learned.value)
+        assertEquals(null, understanding.refit(emptyMap()))
+    }
+
+    @Test
+    fun refitsNothingWithoutEnoughChoices() = runTest {
+        val understanding =
+            LoadedUnderstanding(
+                backgroundScope,
+                { model(OneActionEncoder(), "a") },
+                flowOf(emptyList()),
+            )
+        testScheduler.runCurrent()
+        understanding.learn(Utterance("make it brighter"), TORCH, emptyMap())
+        testScheduler.runCurrent()
+        assertEquals(Refit.NotDue, understanding.refit(emptyMap()))
+        assertEquals(null, understanding.learning.value)
+    }
+
+    @Test
+    fun forgettingDeletesWhatVeyaLearned() = runTest {
+        val directory = Files.createTempDirectory("adapter").toFile()
+        val file = AdapterFile(File(directory, "adapter.bin"))
+        val rank = Adapter.RANK
+        file.write(
+            Adapter("a", 1, rank, FloatArray(rank), FloatArray(rank), mapOf(TORCH to 1f), 7L, 25),
+        )
+        val understanding =
+            LoadedUnderstanding(
+                backgroundScope,
+                { model(OneActionEncoder(), "a") },
+                flowOf(emptyList()),
+                personal = PersonalLayer(file),
+            )
+        testScheduler.runCurrent()
+        assertEquals(Learning(7L, 25), understanding.learning.value)
+        understanding.forget()
+        testScheduler.runCurrent()
+        assertEquals(null, understanding.learning.value)
+        assertEquals(null, file.read())
+        assertEquals(emptyList<String>(), directory.list()?.toList())
         directory.deleteRecursively()
     }
 

@@ -120,6 +120,26 @@ class CorrectionMemory(
         }
 
     /**
+     * Gives each correction without an embedding the one [embed] makes of its text, by the model
+     * [version]; true when any changed. Corrections taught before a model, or by another one, are
+     * kept as text so that a new model can read them again.
+     */
+    fun embedMissing(version: String, embed: (String) -> FloatArray?): Boolean =
+        synchronized(lock) {
+            var changed = false
+            val updated = examples.map { correction ->
+                if (correction.vector != null) return@map correction
+                val vector = embed(correction.text) ?: return@map correction
+                changed = true
+                with(correction) {
+                    Correction(text, intentId, fixed, picks, learnedAt, version, vector)
+                }
+            }
+            if (changed) use(updated)
+            changed
+        }
+
+    /**
      * What the user taught Veya for [utterance] by its text: the same request, or with [nearby] the
      * same request with one typo (in requests of [NEAR_LENGTH] characters or more). With [unread]
      * only corrections no model has read count, since the model recalls the others itself.

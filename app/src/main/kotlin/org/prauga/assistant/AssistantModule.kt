@@ -74,8 +74,10 @@ import org.prauga.assistant.suggest.SuggestedSignals
 import org.prauga.assistant.suggest.SuggestionInbox
 import org.prauga.assistant.understanding.Lexicon
 import org.prauga.assistant.understanding.Writer
+import org.prauga.assistant.understanding.model.AdapterFile
 import org.prauga.assistant.understanding.model.CorrectionFile
 import org.prauga.assistant.understanding.model.CorrectionMemory
+import org.prauga.assistant.understanding.model.PersonalLayer
 
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class IoDispatcher
 
@@ -217,6 +219,7 @@ object AssistantModule {
                 },
             corrections = CorrectionMemory(CorrectionMemory.needsConfirmation()),
             storage = CorrectionFile(File(context.noBackupFilesDir, CORRECTIONS_FILE)),
+            personal = PersonalLayer(AdapterFile(File(context.noBackupFilesDir, ADAPTER_FILE))),
         )
     }
 
@@ -371,4 +374,5 @@ object AssistantModule {
 
     /** The user's corrections, never backed up or moved to another phone. */
     private const val CORRECTIONS_FILE = "corrections.bin"
+    private const val ADAPTER_FILE = "adapter.bin"
 }
