@@ -34,6 +34,7 @@ class BackupRulesTest {
             SHARED_PREFERENCES to VocabularyStore.FILE + XML,
             SHARED_PREFERENCES to ActionStore.FILE + XML,
             SHARED_PREFERENCES to SuggestedSignals.FILE + XML,
+            SHARED_PREFERENCES to REMINDER_ACCESS + XML,
         )
 
     private fun excluded(@XmlRes rules: Int): Map<String, Set<Pair<String, String>>> {
@@ -77,5 +78,8 @@ class BackupRulesTest {
         const val DATABASE = "database"
         const val SHARED_PREFERENCES = "sharedpref"
         const val XML = ".xml"
+
+        // Lint's analyzer fails on this file when it imports the class that names this file.
+        const val REMINDER_ACCESS = "reminder_access"
     }
 }

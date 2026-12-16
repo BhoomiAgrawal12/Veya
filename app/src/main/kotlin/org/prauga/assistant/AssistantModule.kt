@@ -25,9 +25,11 @@ import org.prauga.assistant.capabilities.PreferredApps
 import org.prauga.assistant.capabilities.commands.CapabilityCommands
 import org.prauga.assistant.capabilities.commands.ContactCommand
 import org.prauga.assistant.capabilities.commands.ContactPhoneNumbers
+import org.prauga.assistant.capabilities.reminders.ReminderAccess
 import org.prauga.assistant.capabilities.search.PhoneSearch
 import org.prauga.assistant.context.ContextEngine
 import org.prauga.assistant.context.MyInformationStore
+import org.prauga.assistant.context.ReminderStore
 import org.prauga.assistant.core.Assistant
 import org.prauga.assistant.core.ConversationStore
 import org.prauga.assistant.inference.litert.UnderstandingModels
@@ -125,6 +127,8 @@ object AssistantModule {
         installedFunctions: InstalledFunctions,
         functions: AppFunctions,
         settingsIndex: SettingsIndex,
+        reminders: ReminderStore,
+        reminderAccess: ReminderAccess,
     ): LanguageEngines =
         LanguageEngines(
             locales = {
@@ -147,6 +151,8 @@ object AssistantModule {
                         writer = writer,
                         preferred = preferred::of,
                         myInformation = myInformation,
+                        reminders = reminders,
+                        reminderAccess = reminderAccess,
                     ) +
                     ContextHandlers.create(
                         context,

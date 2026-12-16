@@ -12,6 +12,7 @@
         <item>date.which</item>
         <item>command.timer</item>
         <item>command.alarm</item>
+        <item>reminder.set</item>
         <item>device.torch.on</item>
         <item>device.torch.off</item>
         <item>device.battery</item>

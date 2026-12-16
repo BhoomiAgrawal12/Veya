@@ -24,5 +24,14 @@ class ReplyVoice(
         output.speak(Prosody.shape(text, tone), voice())
     }
 
+    /**
+     * Says [text] warmly whatever the spoken-reply setting, for a call the user asked Veya to make,
+     * then calls [then] once it has finished.
+     */
+    fun call(text: String, then: () -> Unit) {
+        if (text.isBlank()) return then()
+        output.speak(Prosody.shape(text, Tone.WARM), voice(), then)
+    }
+
     fun stop() = output.stop()
 }

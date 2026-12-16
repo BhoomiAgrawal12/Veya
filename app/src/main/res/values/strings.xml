@@ -295,4 +295,24 @@
     <string name="privacy_habits_forget">Forget habits</string>
     <string name="privacy_habits_forget_title">Forget your habits?</string>
     <string name="privacy_habits_forget_body">Veya forgets which actions you ran and when. Suggestions go back to examples until you use Veya again.</string>
+    <string name="reminder_calls_channel">Reminder calls</string>
+    <string name="reminder_calls_channel_description">Rings when a reminder you asked Veya for is due.</string>
+    <string name="reminder_missed_channel">Missed reminder calls</string>
+    <string name="reminder_missed_channel_description">Reminder calls you didn\'t answer.</string>
+    <string name="reminder_call_public">Veya is calling</string>
+    <string name="reminder_call_incoming">Veya is calling</string>
+    <string name="reminder_missed_title">Missed call from Veya</string>
+    <string name="reminder_call_reason">You wanted me to remind you %1$s.</string>
+    <string name="reminder_call_reason_plain">You asked me to call you.</string>
+    <string name="reminder_call_greeting">Hi! It\'s %1$s. %2$s</string>
+    <string name="reminder_call_again">Okay, I\'ll call you again %1$s.</string>
+    <string name="reminder_call_done">Okay, done.</string>
+    <string name="reminder_call_unclear">Sorry, I didn\'t catch that. Say snooze, call me later, or done.</string>
+    <string name="reminder_call_hint">Say “snooze”, “call me at 7” or “done”.</string>
+    <string name="reminder_call_time">Set for %1$s</string>
+    <string name="reminder_call_listening">Listening…</string>
+    <string name="reminder_call_answer">Answer</string>
+    <string name="reminder_call_decline">Decline</string>
+    <string name="reminder_call_snooze">Snooze 10 min</string>
+    <string name="reminder_call_done_action">Done</string>
 </resources>

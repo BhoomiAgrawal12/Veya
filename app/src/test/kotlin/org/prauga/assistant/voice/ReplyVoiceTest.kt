@@ -64,6 +64,20 @@ class ReplyVoiceTest {
         assertEquals(emptyList<Pair<String, String?>>(), output.spoken)
     }
 
+    @Test
+    fun aReminderCallIsSpokenEvenWhenRepliesAreNot() {
+        settings.setSpeakReplies(SpeakReplies.NEVER)
+        var finished = false
+        voice.call("Hi! It's 6:00 PM. You wanted me to remind you about the dentist.") {
+            finished = true
+        }
+        assertEquals(
+            listOf("Hi! It's 6:00 PM. You wanted me to remind you about the dentist." to null),
+            output.spoken,
+        )
+        assertEquals(true, finished)
+    }
+
     private class FakeOutput : VoiceOutput {
         val spoken = mutableListOf<Pair<String, String?>>()
 

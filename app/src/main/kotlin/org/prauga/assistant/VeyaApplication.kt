@@ -21,6 +21,7 @@ import org.prauga.assistant.memory.RoomMyInformationStore
 import org.prauga.assistant.model.WarmUpSchedule
 import org.prauga.assistant.platform.binder.LiveProviders
 import org.prauga.assistant.platform.binder.PackageChanges
+import org.prauga.assistant.reminders.ScheduledReminders
 import timber.log.Timber
 
 @HiltAndroidApp
@@ -50,11 +51,14 @@ class VeyaApplication : Application() {
 
     @Inject lateinit var habits: RoomHabits
 
+    @Inject lateinit var reminders: ScheduledReminders
+
     override fun onCreate() {
         super.onCreate()
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
         scope.launch { donatedContext.start() }
         scope.launch { myInformation.load() }
+        scope.launch { reminders.load() }
         scope.launch { pruneDaily() }
         scope.launch { engines() }
         liveProviders.start()

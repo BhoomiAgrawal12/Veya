@@ -4,10 +4,10 @@
      SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <!--
-     Only the user's settings leave the phone. Conversations, My information and the access log
-     (memory.db), what apps shared (vocabulary, actions, signals and the ones suggested for), an
-     imported model and what this phone's GPU did with it stay; corrections live in
-     noBackupFilesDir.
+     Only the user's settings leave the phone. Conversations, My information, reminders and the
+     access log (memory.db), what apps shared (vocabulary, actions, signals and the ones suggested
+     for), which reminder permissions Veya already asked about, an imported model and what this
+     phone's GPU did with it stay; corrections live in noBackupFilesDir.
 -->
 <full-backup-content>
     <exclude domain="file" path="models/" />
@@ -20,4 +20,5 @@
     <exclude domain="sharedpref" path="suggested_signals.xml" />
     <exclude domain="sharedpref" path="vocabulary.xml" />
     <exclude domain="sharedpref" path="actions.xml" />
+        <exclude domain="sharedpref" path="reminder_access.xml" />
 </full-backup-content>
