@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The golden requests every adapter learned from the user's choices is examined on before Veya
+# uses it: an action id, a tab, then the request. `-` marks a request nothing on the phone should
+# run: an adapter must keep every one of these abstaining that the model as shipped abstains on.
+command.timer	set a timer for 10 minutes
+command.timer	pls timer 10 min
+command.timer	timer 5 min
+command.timer	start a countdown for half an hour
+command.alarm	wake me up at 7 am
+command.alarm	set an alarm for 6 30 tomorrow
+command.alarms	show my alarms
+device.battery	battery
+device.battery	juice left on my phone
+device.battery	how much charge is left
+device.torch.on	flashlight please on
+device.torch.on	turn on the torch
+device.torch.off	turn off the torch
+device.torch.off	flashlight off
+device.info	what phone is this
+device.find	where is my phone
+app.open	launch the camera app
+app.open	open the calculator
+settings.open	open wifi settings
+settings.open	go to bluetooth settings
+settings.open	show display settings
+time.now	what time is it
+time.now	tell me the time
+date.today	whats the date today
+date.today	what day is it today
+date.until	how many days until christmas
+calendar.day	what's on my calendar tomorrow
+calendar.next	when is my next meeting
+command.event	add a meeting with sam on friday at 3
+math.convert	convert 5 km to miles
+math.convert	how many grams in a pound
+math.calculate	what is 18 percent of 240
+math.calculate	what's 12 times 7
+command.call	call 555 0100
+command.call.contact	call mom
+command.text.contact	text mom i'm running late
+command.text.contact	send a message to sam saying see you soon
+compose.email	email alex about the meeting
+compose.message	write a message to the team about friday
+search.phone	search my phone for invoices
+search.phone	find my notes about the trip
+summary.text	summarise this text the cat sat on the mat
+command.play	play some jazz
+command.photo	take a photo
+command.video	record a video
+command.audio	record a voice memo
+command.map	show me the map of the city centre
+command.web	look up how to boil an egg on the web
+me.name	what's my name
+me.number	what's my phone number
+me.email	what's my email address
+talk.greeting	hello
+talk.greeting	good morning veya
+talk.thanks	thanks a lot
+talk.thanks	thank you
+talk.identity	who are you
+talk.goodbye	goodbye
+talk.help	what can you do
+talk.wellbeing	how are you
+talk.compliment	you're great
+talk.complaint	you're useless
+-	why is the sky blue
+-	what's the capital of peru
+-	asdf qwer zxcv
+-	tell me about the roman empire
+-	who won the match yesterday
+-	what is the meaning of life
+-	book a flight to paris
+-	order a pizza for dinner
+-	how tall is a giraffe
+-	translate good night into french
+-	what's the price of gold today
+-	recommend a good film
+-	how do magnets work
+-	the quick brown fox jumps over the lazy dog
+-	lorem ipsum dolor sit amet
+-	buy more printer ink
+-	turn on the dishwasher
+-	lock the front door
+-	start the car
+-	feed the cat at noon
+-	is it going to snow next week
+-	what's the score of the game
+-	how far away is the moon
+-	sing me something
