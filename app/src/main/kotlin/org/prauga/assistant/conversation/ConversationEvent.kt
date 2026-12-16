@@ -37,9 +37,6 @@ sealed interface ConversationEvent {
 
     data object StartListening : ConversationEvent
 
-    /** Says [text], then listens: how Veya answers the assist gesture. */
-    data class Greet(val text: String) : ConversationEvent
-
     data object FinishListening : ConversationEvent
 
     data object CancelListening : ConversationEvent

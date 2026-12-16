@@ -24,14 +24,5 @@ class ReplyVoice(
         output.speak(Prosody.shape(text, tone), voice())
     }
 
-    /**
-     * Says [text] as a greeting when the user opened Veya by voice and wants spoken replies, then
-     * calls [then] once it has finished, so listening doesn't hear Veya's own voice.
-     */
-    fun greet(text: String, then: () -> Unit) {
-        if (text.isBlank() || !mode().speaks(askedByVoice = true)) return then()
-        output.speak(Prosody.shape(text, Tone.GREETING), voice(), then)
-    }
-
     fun stop() = output.stop()
 }

@@ -119,7 +119,6 @@ constructor(
             ConversationEvent.NewConversation -> switchTo(null)
             is ConversationEvent.Open -> switchTo(event.conversationId)
             ConversationEvent.StartListening -> startListening()
-            is ConversationEvent.Greet -> replyVoice.greet(event.text, ::startListening)
             ConversationEvent.FinishListening -> voiceInput.finish()
             ConversationEvent.CancelListening -> stopListening(failure = null)
             ConversationEvent.MicrophoneDenied -> stopListening(VoiceFailure.NO_PERMISSION)
