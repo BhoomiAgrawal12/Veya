@@ -39,6 +39,7 @@ import com.prauga.pvot.designsystem.components.PvotDialogActionStyle
 import com.prauga.pvot.designsystem.components.list.PvotListGroup
 import com.prauga.pvot.designsystem.components.list.PvotListRow
 import com.prauga.pvot.designsystem.components.list.PvotPreferenceRow
+import com.prauga.pvot.designsystem.components.list.PvotSwitchRow
 import com.prauga.pvot.designsystem.navigation.PvotTopBar
 import com.prauga.pvot.designsystem.theme.PvotSpacing
 import org.prauga.assistant.R
@@ -46,6 +47,7 @@ import org.prauga.assistant.inference.api.ComputeBackend
 import org.prauga.assistant.inference.api.ImportResult
 import org.prauga.assistant.ui.GroupNote
 import org.prauga.assistant.ui.destructiveRowColors
+import org.prauga.assistant.understanding.model.Learning
 
 @Composable
 fun ModelScreen(
@@ -55,6 +57,8 @@ fun ModelScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val learned by viewModel.learned.collectAsStateWithLifecycle()
+    val learning by viewModel.learning.collectAsStateWithLifecycle()
+    val learns by viewModel.learnsFromChoices.collectAsStateWithLifecycle()
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -87,7 +91,7 @@ fun ModelScreen(
                 item(key = "check") { Check(state.check) { viewModel.onEvent(ModelEvent.Check) } }
             }
             item(key = "learned") {
-                Learned(learned) { viewModel.onEvent(ModelEvent.ForgetCorrections) }
+                Learned(learned, learning, learns, viewModel::onEvent)
             }
         }
     }
@@ -261,16 +265,32 @@ private fun Check(check: ModelCheck, onCheck: () -> Unit) {
     }
 }
 
-/** What Veya learned from the actions the user picked, and a way to forget it. */
+/**
+ * What Veya learned from the actions the user picked, whether it may learn more, and a way to
+ * forget it.
+ */
 @Composable
-private fun Learned(count: Int, onForget: () -> Unit) {
+private fun Learned(
+    count: Int,
+    learning: Learning?,
+    learns: Boolean,
+    onEvent: (ModelEvent) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(PvotSpacing.S)) {
         PvotListGroup(title = stringResource(R.string.model_learned_title)) {
             item {
+                PvotSwitchRow(
+                    title = stringResource(R.string.learn_from_choices),
+                    summary = stringResource(R.string.learn_from_choices_summary),
+                    checked = learns,
+                    onCheckedChange = { onEvent(ModelEvent.LearnFromChoices(it)) },
+                )
+            }
+            item {
                 PvotListRow(
                     title = stringResource(R.string.model_forget),
-                    onClick = onForget,
-                    enabled = count > 0,
+                    onClick = { onEvent(ModelEvent.ForgetCorrections) },
+                    enabled = count > 0 || learning != null,
                     colors = destructiveRowColors(),
                 )
             }
@@ -279,6 +299,7 @@ private fun Learned(count: Int, onForget: () -> Unit) {
             if (count > 0) pluralStringResource(R.plurals.model_learned, count, count)
             else stringResource(R.string.model_learned_none),
         )
+        learning?.let { GroupNote(learnedLine(it)) }
     }
 }
 

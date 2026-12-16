@@ -39,6 +39,7 @@ import org.prauga.assistant.R
 import org.prauga.assistant.apps.AppIcon
 import org.prauga.assistant.entry.ScreenSettings
 import org.prauga.assistant.memory.PartOfDay
+import org.prauga.assistant.model.learnedLine
 import org.prauga.assistant.ui.GroupHeading
 import org.prauga.assistant.ui.GroupNote
 
@@ -241,8 +242,12 @@ private fun storedRows(state: KnowsUiState): List<StoredRow> {
         ),
         StoredRow(
             stringResource(R.string.knows_learned),
-            counted(R.plurals.knows_learned_summary, state.learned),
-            state.learned > 0,
+            counted(R.plurals.knows_learned_summary, state.learned).let { taught ->
+                state.learning?.let {
+                    stringResource(R.string.knows_learned_both, taught, learnedLine(it))
+                } ?: taught
+            },
+            state.learned > 0 || state.learning != null,
             KnowsEvent.ForgetLearned,
         ),
     )

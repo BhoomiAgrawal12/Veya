@@ -185,6 +185,12 @@
     </plurals>
     <string name="model_learned_none">When Veya doesn\'t understand a request and you pick what you meant, it remembers that here, on this phone.</string>
     <string name="model_forget">Forget what you taught Veya</string>
+    <string name="learn_from_choices">Learn from my choices</string>
+    <string name="learn_from_choices_summary">When you pick what you meant, Veya remembers it and, while the phone charges at night, learns how you phrase things. It all stays on this phone.</string>
+    <plurals name="learned_from">
+        <item quantity="one">Last learned how you phrase things on %1$s, from %2$d choice you made.</item>
+        <item quantity="other">Last learned how you phrase things on %1$s, from %2$d choices you made.</item>
+    </plurals>
     <string name="model_check_input">The library will close early on Friday for the staff meeting and open again on Monday at nine. Books due over the weekend can be returned on Monday without a fine, and the book drop by the main door stays open the whole time.</string>
 
     <string name="history_title">Conversations</string>
@@ -251,6 +257,7 @@
     <string name="knows_stored_title">Stored by Veya</string>
     <string name="knows_history">Conversations</string>
     <string name="knows_learned">Requests you taught Veya</string>
+    <string name="knows_learned_both">%1$s. %2$s</string>
     <plurals name="knows_learned_summary">
         <item quantity="one">%d request, learned when you picked the right action</item>
         <item quantity="other">%d requests, learned when you picked the right action</item>

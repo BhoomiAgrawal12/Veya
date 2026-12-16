@@ -12,6 +12,7 @@ import org.prauga.assistant.memory.StoredSummary
 import org.prauga.assistant.platform.binder.AppVocabulary
 import org.prauga.assistant.platform.binder.Signal
 import org.prauga.assistant.platform.binder.SignalStore
+import org.prauga.assistant.understanding.model.Learning
 
 data class KnowsUiState(
     val apps: List<AppKnowledge> = emptyList(),
@@ -20,6 +21,8 @@ data class KnowsUiState(
     val preferredApps: Int = 0,
     /** Requests the user taught Veya by picking the right action after a miss. */
     val learned: Int = 0,
+    /** When Veya last learned how the user phrases things from those; null for never. */
+    val learning: Learning? = null,
     val habits: List<HabitShown> = emptyList(),
     val reminders: List<Reminder> = emptyList(),
 )

@@ -15,4 +15,6 @@ sealed interface ModelEvent {
     data object Check : ModelEvent
 
     data object ForgetCorrections : ModelEvent
+
+    data class LearnFromChoices(val enabled: Boolean) : ModelEvent
 }

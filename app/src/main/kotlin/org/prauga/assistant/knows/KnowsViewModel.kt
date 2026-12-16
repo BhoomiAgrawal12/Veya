@@ -56,9 +56,9 @@ constructor(
                 retention.count.flowOn(io),
                 myInformation.current,
                 preferredApps.all,
-                learned.learned,
-            ) { apps, conversations, me, preferred, taught ->
-                KnowsUiState(apps, conversations, me, preferred.size, taught)
+                combine(learned.learned, learned.learning, ::Pair),
+            ) { apps, conversations, me, preferred, (taught, learning) ->
+                KnowsUiState(apps, conversations, me, preferred.size, taught, learning)
             }
             .combine(
                 habits.habits

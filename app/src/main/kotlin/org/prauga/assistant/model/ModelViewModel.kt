@@ -11,12 +11,16 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import org.prauga.assistant.LearnedCorrections
+import org.prauga.assistant.understanding.model.Learning
 
 @HiltViewModel
 class ModelViewModel
 @Inject
-constructor(private val library: ModelLibrary, private val corrections: LearnedCorrections) :
-    ViewModel() {
+constructor(
+    private val library: ModelLibrary,
+    private val corrections: LearnedCorrections,
+    private val learningSettings: LearningSettings,
+) : ViewModel() {
     val state: StateFlow<ModelUiState> =
         library.state.stateIn(
             viewModelScope,
@@ -27,6 +31,10 @@ constructor(private val library: ModelLibrary, private val corrections: LearnedC
     /** How many requests Veya learned from the user's corrections. */
     val learned: StateFlow<Int> = corrections.learned
 
+    val learning: StateFlow<Learning?> = corrections.learning
+
+    val learnsFromChoices: StateFlow<Boolean> = learningSettings.fromChoices
+
     fun onEvent(event: ModelEvent) {
         when (event) {
             is ModelEvent.Import -> library.import(event.uri)
@@ -34,6 +42,7 @@ constructor(private val library: ModelLibrary, private val corrections: LearnedC
             ModelEvent.DismissOutcome -> library.dismissOutcome()
             ModelEvent.Check -> library.check()
             ModelEvent.ForgetCorrections -> corrections.forget()
+            is ModelEvent.LearnFromChoices -> learningSettings.setFromChoices(event.enabled)
         }
     }
 
