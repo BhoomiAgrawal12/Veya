@@ -173,6 +173,44 @@ class ModelUnderstandingTest {
     }
 
     @Test
+    fun anAdapterTurnsANearMissIntoAnActAsItsSpaceDecides() {
+        val encoder = FakeEncoder()
+        encoder.request = floatArrayOf(0f, 0.5f, 0f, 0.866f, 0f)
+        val model = model(encoder)
+        val utterance = Utterance("juice left")
+        assertEquals(Verdict.Abstain, model.understand(utterance))
+        val adapter = biasOnly(VERSION, "device.battery" to 1f)
+        assertTrue(model.useAdapter(adapter))
+        assertEquals("device.battery", (model.understand(utterance) as Verdict.Act).intentId)
+        val space = model.space
+        assertEquals(space.indexOf("device.battery"), space.decide(encoder.request, adapter))
+        assertEquals(ActionSpace.NONE, space.decide(encoder.request, null))
+        assertTrue(model.useAdapter(null))
+        assertEquals(Verdict.Abstain, model.understand(utterance))
+    }
+
+    @Test
+    fun refusesAnAdapterForAnotherRelease() {
+        val encoder = FakeEncoder()
+        encoder.request = floatArrayOf(0f, 0.5f, 0f, 0.866f, 0f)
+        val model = model(encoder)
+        assertFalse(model.useAdapter(biasOnly("v0", "device.battery" to 1f)))
+        assertEquals(Verdict.Abstain, model.understand(Utterance("juice left")))
+    }
+
+    private fun biasOnly(version: String, vararg bias: Pair<String, Float>) =
+        Adapter(
+            version,
+            DIMENSION,
+            Adapter.RANK,
+            FloatArray(DIMENSION * Adapter.RANK),
+            FloatArray(DIMENSION * Adapter.RANK),
+            bias.toMap(),
+            0L,
+            1,
+        )
+
+    @Test
     fun anOpenRequestReadsAsConversationWithOrWithoutAWriter() {
         val encoder = FakeEncoder()
         encoder.request = vector(3)

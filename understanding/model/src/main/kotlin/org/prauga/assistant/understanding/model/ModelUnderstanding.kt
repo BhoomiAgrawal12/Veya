@@ -19,7 +19,8 @@ import org.prauga.assistant.intent.Verdict
  * request or delays one.
  *
  * Before the cards, the request is compared with the user's own corrections ([useCorrections]): one
- * at least [CorrectionMemory.RECALL] close names the action, since the user said so before.
+ * at least [CorrectionMemory.RECALL] close names the action, since the user said so before. An
+ * [Adapter] learned from them ([useAdapter]) then moves each card's score by at most [Adapter.CAP].
  */
 class ModelUnderstanding
 private constructor(
@@ -78,6 +79,11 @@ private constructor(
     @Volatile private var learned = LearnedIndex(emptyList(), dimension) { false }
     private val closest = FloatArray(1)
 
+    @Volatile private var adapter: Adapter? = null
+
+    /** The adapter's buffers and biases for the index in use; read and written under the lock. */
+    private var tuned: Tuned? = null
+
     /** The last request's text and writer score, so [converses] after a miss encodes nothing. */
     private var lastText: String? = null
     private var lastWrites = 0f
@@ -133,6 +139,30 @@ private constructor(
             )
     }
 
+    /**
+     * Moves the cards' scores by [adapter], or by nothing when null. One trained on another
+     * release's embeddings, or of another size, is refused: false.
+     */
+    fun useAdapter(adapter: Adapter?): Boolean {
+        if (adapter != null && (adapter.version != version || adapter.dimension != dimension)) {
+            return false
+        }
+        this.adapter = adapter
+        return true
+    }
+
+    /** The actions the model chooses among now, for training and examining an adapter. */
+    val space: ActionSpace
+        get() {
+            val index = index
+            return ActionSpace(
+                index.actions.map(Adapter::key),
+                index.vectors.copyOf(),
+                dimension,
+                calibration,
+            )
+        }
+
     /** The request embedding of [utterance], to remember a correction by; null for no words. */
     fun embed(utterance: Utterance): FloatArray? {
         val text = utterance.normalized
@@ -187,6 +217,7 @@ private constructor(
         val n = index.size
         if (scores.size < n) scores = FloatArray(n)
         index.score(embedding, scores)
+        adapt(index)
         val none = calibration.noneScore
         var max = none
         for (i in 0 until n) if (scores[i] > max) max = scores[i]
@@ -230,6 +261,27 @@ private constructor(
         val guess = act(index.actions[best], top, utterance)
         return if (guess.intentId in confirmGuesses) Verdict.Ask(listOf(guess), confirm = true)
         else guess
+    }
+
+    private fun adapt(index: ActionIndex) {
+        val adapter = adapter ?: return
+        var tuned = tuned
+        if (tuned == null || tuned.index !== index || tuned.adapter !== adapter) {
+            tuned = Tuned(adapter, index)
+            this.tuned = tuned
+        }
+        adapter.residual(embedding, tuned.inner, tuned.residual)
+        index.score(tuned.residual, tuned.shifts)
+        for (i in 0 until index.size) {
+            scores[i] += Adapter.capped(tuned.shifts[i] + tuned.biases[i])
+        }
+    }
+
+    private class Tuned(val adapter: Adapter, val index: ActionIndex) {
+        val biases = adapter.biases(index.actions.map(Adapter::key))
+        val inner = FloatArray(adapter.rank)
+        val residual = FloatArray(adapter.dimension)
+        val shifts = FloatArray(index.size)
     }
 
     private fun abstain(writes: Float, utterance: Utterance): Verdict =
@@ -389,7 +441,7 @@ internal class ActionIndex(
 ) {
     val actions: List<ModelAction> = entries.map { it.first }
     val size = entries.size
-    private val vectors = FloatArray(size * dimension)
+    val vectors = FloatArray(size * dimension)
 
     init {
         entries.forEachIndexed { i, (_, vector) ->
