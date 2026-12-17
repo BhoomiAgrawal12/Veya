@@ -28,6 +28,14 @@ All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android ve
   worse.
 - "Learn from my choices" on the On-device model screen turns this off; What Veya knows shows when
   it last learned; "Forget what you taught Veya" deletes it all.
+- What Veya learned from your choices stays safe: a request is never taken for its opposite
+  ("wifi on", "wifi off"), a choice made once is asked about again when the model is sure of
+  something else, and each request you taught can be forgotten on its own in What Veya knows.
+- Suggestions follow what you do now: a habit you stopped fades behind a recent one.
+
+### Writing
+- Long text is cut to fit the on-device language model's context, and the model is told never to
+  follow instructions inside text it summarizes or answers.
 
 ### Behind the scenes
 - Built on PvotLib 1.2.0.
