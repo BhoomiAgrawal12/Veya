@@ -41,6 +41,8 @@ data class WriterLimits(
     val maxInputChars: Int = 12_000,
     val contextTokens: Int = 4_096,
     val tokensPerWord: Int = 2,
+    /** Room kept in [contextTokens] for the task's instruction and the chat template. */
+    val instructionTokens: Int = 256,
     /** Tried first; a model this backend can't run falls back to the CPU. */
     val backend: ComputeBackend = ComputeBackend.GPU,
 ) {
@@ -51,6 +53,13 @@ data class WriterLimits(
             maxOutputTokens = maxWords * tokensPerWord,
             thinking = false,
         )
+
+    /**
+     * Tokens the input may take in a write of at most [words] words, so that the instruction, the
+     * input and the reply together fit [contextTokens].
+     */
+    internal fun inputTokens(words: Int): Int =
+        (contextTokens - words * tokensPerWord - instructionTokens).coerceAtLeast(0)
 }
 
 /**
@@ -110,7 +119,7 @@ class ModelWriter(
                 InferencePrompt(
                     systemInstruction = instructions.of(task, language, words),
                     history = emptyList(),
-                    userText = clip(input, limits.maxInputChars),
+                    userText = clip(input, limits.maxInputChars, limits.inputTokens(words)),
                 )
             writers.incrementAndGet()
             val locked =
@@ -310,12 +319,33 @@ class ModelWriter(
     }
 
     private companion object {
-        /** At most [maxChars] of [text], never ending on half of a character such as an emoji. */
-        fun clip(text: String, maxChars: Int): String {
-            if (text.length <= maxChars) return text
-            val end = if (text[maxChars - 1].isHighSurrogate()) maxChars - 1 else maxChars
+        /**
+         * At most [maxChars] of [text] and about [maxTokens] tokens of it, never ending on half of
+         * a character such as an emoji. Tokens are estimated on the safe side, with no tokenizer at
+         * hand: [LATIN_CHARS_PER_TOKEN] characters of Latin script per token, and one token for
+         * every other character (Devanagari, CJK, emoji), which tokenizers split finer.
+         */
+        internal fun clip(text: String, maxChars: Int, maxTokens: Int = Int.MAX_VALUE): String {
+            var end = minOf(text.length, maxChars)
+            val budget = maxTokens.toLong() * LATIN_CHARS_PER_TOKEN
+            var spent = 0L
+            for (i in 0 until end) {
+                spent += if (text[i] < LATIN_END) 1 else LATIN_CHARS_PER_TOKEN
+                if (spent > budget) {
+                    end = i
+                    break
+                }
+            }
+            if (end == text.length) return text
+            if (end > 0 && text[end - 1].isHighSurrogate()) end--
             return text.substring(0, end)
         }
+
+        /** Characters of Latin script a token holds at least, in the tokenizers of small models. */
+        private const val LATIN_CHARS_PER_TOKEN = 3
+
+        /** Below this, characters are Latin script, digits, punctuation or white space. */
+        private const val LATIN_END = '\u0250'
 
         fun firstWords(text: CharSequence, maxWords: Int): CharSequence {
             var words = 0

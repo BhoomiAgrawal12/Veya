@@ -377,6 +377,20 @@ class ModelWriterTest {
     }
 
     @Test
+    fun longInputIsCutToFitTheModelsContextWithTheReply() = runTest {
+        val limits = WriterLimits(contextTokens = 300, instructionTokens = 100, tokensPerWord = 2)
+        val writer = writer(limits)
+        // 300 tokens, less 100 for the instruction and 2 × 10 for the reply, leaves 180.
+        writer.write(Writer.Task.SUMMARIZE, "a".repeat(1_000), "en", 10)
+        assertEquals(540, engine.prompts.last().userText.length)
+        writer.write(Writer.Task.SUMMARIZE, "क".repeat(1_000), "hi", 10)
+        assertEquals(180, engine.prompts.last().userText.length)
+        // A longer reply leaves less room for the input.
+        writer.write(Writer.Task.SUMMARIZE, "a".repeat(1_000), "en", 50)
+        assertEquals(300, engine.prompts.last().userText.length)
+    }
+
+    @Test
     fun blankInputWritesNothing() = runTest {
         assertNull(writer().write(Writer.Task.SUMMARIZE, " ", "en", 10))
         assertEquals(0, engine.loads)
