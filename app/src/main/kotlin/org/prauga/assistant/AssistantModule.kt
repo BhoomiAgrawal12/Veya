@@ -38,6 +38,7 @@ import org.prauga.assistant.intent.FollowUps
 import org.prauga.assistant.intent.IntentEngine
 import org.prauga.assistant.intent.IntentMatch
 import org.prauga.assistant.intent.LanguageEngines
+import org.prauga.assistant.intent.Rejections
 import org.prauga.assistant.intent.Utterance
 import org.prauga.assistant.lockscreen.LockScreenPolicy
 import org.prauga.assistant.me.ContactCardReader
@@ -184,6 +185,7 @@ object AssistantModule {
                 understanding = understanding,
                 followUps = FollowUps.of(lexicon),
                 conversation = ConversationCues.of(lexicon),
+                rejections = Rejections.of(lexicon),
             )
         }
 

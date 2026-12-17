@@ -12,6 +12,7 @@ class IntentEngine(
     private val understanding: Understanding = Understanding.NONE,
     private val followUps: FollowUps = FollowUps.NONE,
     private val conversation: ConversationCues = ConversationCues.NONE,
+    private val rejections: Rejections = Rejections.NONE,
 ) {
     private val handlers: List<IntentHandler> = handlers.filter {
         it.descriptor.supports(gate.sdkInt)
@@ -135,6 +136,15 @@ class IntentEngine(
         val utterance = Utterance(text, fillers)
         if (utterance.normalized.isEmpty()) return false
         return conversation.heard(utterance) || understanding.converses(utterance)
+    }
+
+    /**
+     * Whether [text] says the action Veya just ran isn't what the user meant ("no", "that's
+     * wrong"), by the lexicon's phrases.
+     */
+    fun rejects(text: String): Boolean {
+        val utterance = Utterance(text, fillers)
+        return utterance.normalized.isNotEmpty() && rejections.heard(utterance)
     }
 
     /** Up to [limit] intents [text] comes close to, closest first; for when nothing matched. */

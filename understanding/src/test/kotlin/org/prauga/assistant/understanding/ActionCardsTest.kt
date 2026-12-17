@@ -186,6 +186,7 @@ class ActionCardsTest {
                 "app.function",
                 "settings.find",
                 "follow.up",
+                "follow.wrong",
                 "reminder.call.snooze",
                 "reminder.call.later",
                 "reminder.call.done",
