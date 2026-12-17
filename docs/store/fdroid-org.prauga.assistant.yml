@@ -28,6 +28,7 @@ Builds:
       - pushd $$PvotLib$$ && gradle publishToMavenLocal && popd
       - echo "veyaSdkDir=$$VeyaSdk$$" >> ../gradle.properties
       - echo "veya.modelDir=$$VeyaModel$$/models/0.2.5" >> ../gradle.properties
+      - echo "veya.requireModel=true" >> ../gradle.properties
     gradle:
       - standard
 
