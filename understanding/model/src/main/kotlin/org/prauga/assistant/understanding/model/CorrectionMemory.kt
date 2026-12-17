@@ -50,8 +50,12 @@ class CorrectionMemory(
     @Volatile private var examples: List<Correction> = emptyList()
     @Volatile private var byText: Map<String, Correction> = emptyMap()
     private val learned = MutableStateFlow(0)
+    private val kept = MutableStateFlow<List<Correction>>(emptyList())
 
     val count: StateFlow<Int> = learned.asStateFlow()
+
+    /** Every correction as it changes, oldest first: for screens that show what Veya learned. */
+    val corrections: StateFlow<List<Correction>> = kept.asStateFlow()
 
     /** Every correction, oldest first. */
     val all: List<Correction>
@@ -108,6 +112,18 @@ class CorrectionMemory(
         }
 
     fun forget() = synchronized(lock) { use(emptyList()) }
+
+    /**
+     * Forgets the correction for [text] (normalised, as [Correction.text] holds it), so one wrong
+     * pick can be undone without losing the rest; true when there was one.
+     */
+    fun forget(text: String): Boolean =
+        synchronized(lock) {
+            val rest = examples.filter { it.text != text }
+            val found = rest.size != examples.size
+            if (found) use(rest)
+            found
+        }
 
     /**
      * Drops the embeddings no model but [version] made, keeping their text; true when there were
@@ -167,6 +183,7 @@ class CorrectionMemory(
         examples = corrections
         byText = corrections.associateBy { it.text }
         learned.value = corrections.size
+        kept.value = corrections
     }
 
     companion object {

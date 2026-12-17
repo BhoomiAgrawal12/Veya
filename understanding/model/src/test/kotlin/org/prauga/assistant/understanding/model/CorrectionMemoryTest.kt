@@ -154,6 +154,21 @@ class CorrectionMemoryTest {
     }
 
     @Test
+    fun forgetsOneCorrectionAndKeepsTheRest() {
+        memory.learn("lamp", TORCH, emptyMap())
+        memory.learn("juice left", BATTERY, emptyMap())
+        assertTrue(memory.forget("lamp"))
+        assertFalse(memory.forget("lamp"))
+        assertEquals(listOf("juice left"), memory.corrections.value.map { it.text })
+        assertEquals(1, memory.count.value)
+        assertEquals(Verdict.Abstain, memory.recall(Utterance("lamp"), nearby = false))
+        assertEquals(
+            Verdict.Act(BATTERY, 1f),
+            memory.recall(Utterance("juice left"), nearby = false),
+        )
+    }
+
+    @Test
     fun oneEditApart() {
         assertTrue(CorrectionMemory.withinOneEdit("abc", "abc"))
         assertTrue(CorrectionMemory.withinOneEdit("abc", "abd"))
