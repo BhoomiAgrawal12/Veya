@@ -32,6 +32,8 @@ All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android ve
   ("wifi on", "wifi off"), a choice made once is asked about again when the model is sure of
   something else, and each request you taught can be forgotten on its own in What Veya knows.
 - Suggestions follow what you do now: a habit you stopped fades behind a recent one.
+- Saying "no" or "that's wrong" right after Veya acted on a guess asks what you meant; your pick
+  teaches Veya, and the wrong action doesn't count as a habit.
 
 ### Writing
 - Long text is cut to fit the on-device language model's context, and the model is told never to

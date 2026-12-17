@@ -108,10 +108,11 @@ All of it is kept in the app's private storage on your phone:
   chooses to share (for example message snippets) are kept in a local index so Veya can answer
   quickly. Items expire when the sharing app says so, are removed when that app withdraws them, and
   are never passed to any other app.
-- **What you taught Veya**: when Veya didn't understand a request and you picked what you meant,
-  it remembers that request and your choice (and, when the understanding model is present, a list
+- **What you taught Veya**: when Veya didn't understand a request, or you said the action it
+  guessed was wrong, and you picked what you meant, it remembers that request and your choice (and, when the understanding model is present, a list
   of numbers the model computed from the request), at most 500 of them, so it understands you next
-  time. You can forget them all on the On-device model screen, or under "What Veya knows".
+  time. An action you said was wrong is not counted among your habits. You can forget them all on
+  the On-device model screen, or under "What Veya knows".
 - **How you phrase things**: at most once a night, while the phone charges and is idle, Veya uses
   those choices (and, weakly, how often you run each action) to learn a small set of numbers, a few
   kilobytes, that help it understand new requests worded the way you word them. Before using a new
