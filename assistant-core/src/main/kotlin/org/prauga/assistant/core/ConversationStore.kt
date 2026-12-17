@@ -35,4 +35,7 @@ enum class MessageKind {
 
     /** A request nothing matched that read as conversation, answered warmly. */
     CONVERSATION,
+
+    /** The user said the action Veya guessed was not what they meant. */
+    MISUNDERSTOOD,
 }

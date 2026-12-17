@@ -79,6 +79,11 @@ class Assistant(
         store.append(id, StoredMessage(MessageKind.USER, trimmed, clock()))
         val engine = engines()
         val previous = last[id]?.takeIf { clock() - it.at <= FOLLOW_UP_MILLIS }
+        val guess = previous?.request
+        if (guess != null && engine.rejects(trimmed)) {
+            wrong(id, previous, guess)
+            return@flow
+        }
         val resolution =
             if (previous == null) engine.resolve(trimmed)
             else engine.follow(trimmed, previous.match)
@@ -184,7 +189,8 @@ class Assistant(
         when (resolution) {
             is Resolution.Matched ->
                 if (allows(resolution.candidate.match.intentId)) {
-                    execute(conversationId, resolution.candidate, started)
+                    val request = asked.takeIf { resolution.guessed }
+                    execute(conversationId, resolution.candidate, started, request)
                 } else {
                     emit(AssistantEvent.NeedsUnlock(resolution.candidate.toChoice()))
                 }
@@ -254,6 +260,29 @@ class Assistant(
     }
 
     /**
+     * The user said the action Veya guessed for [request] was wrong: offers what else it may have
+     * meant, and the one they pick teaches Veya, as after any question.
+     */
+    private suspend fun FlowCollector<AssistantEvent>.wrong(
+        conversationId: String,
+        ran: Ran,
+        request: String,
+    ) {
+        last.remove(conversationId)
+        val choices =
+            order.reorder(
+                engines()
+                    .suggest(request)
+                    .filterNot { it.match.intentId == ran.match.intentId }
+                    .map { it.toChoice() },
+            )
+        store.append(conversationId, StoredMessage(MessageKind.MISUNDERSTOOD, "", clock()))
+        emit(AssistantEvent.Unanswered(UnansweredReason.MISUNDERSTOOD))
+        corrections[conversationId] = Correctable(request, choices)
+        emit(AssistantEvent.Clarify(choices, more = true))
+    }
+
+    /**
      * [candidate] with the details it lacks read from the screen its conversation opened over, as
      * its handler reads shared text; null when there is no screen or it doesn't help. What the
      * request itself said wins.
@@ -276,11 +305,12 @@ class Assistant(
         conversationId: String,
         candidate: Candidate,
         started: Long,
+        request: String? = null,
     ) {
         val intentId = candidate.match.intentId
         val now = clock()
         last.values.removeIf { now - it.at > FOLLOW_UP_MILLIS }
-        last[conversationId] = Ran(candidate.match, now)
+        last[conversationId] = Ran(candidate.match, now, request)
         when (val outcome = candidate.handler.execute(candidate.match)) {
             is IntentOutcome.Reply -> {
                 val elapsed = (nanoTime() - started) / NANOS_PER_MILLI
@@ -326,7 +356,8 @@ class Assistant(
         }
     }
 
-    private class Ran(val match: IntentMatch, val at: Long)
+    /** An action that ran, and the [request] it was Veya's guess for; null when not a guess. */
+    private class Ran(val match: IntentMatch, val at: Long, val request: String?)
 
     private class Correctable(val request: String, val choices: List<IntentChoice>)
 
