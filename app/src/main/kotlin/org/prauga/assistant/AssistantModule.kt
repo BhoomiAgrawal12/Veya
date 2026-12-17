@@ -78,6 +78,7 @@ import org.prauga.assistant.understanding.Writer
 import org.prauga.assistant.understanding.model.AdapterFile
 import org.prauga.assistant.understanding.model.CorrectionFile
 import org.prauga.assistant.understanding.model.CorrectionMemory
+import org.prauga.assistant.understanding.model.Opposites
 import org.prauga.assistant.understanding.model.PersonalLayer
 
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class IoDispatcher
@@ -219,7 +220,11 @@ object AssistantModule {
                     declared ->
                     connected + declared
                 },
-            corrections = CorrectionMemory(CorrectionMemory.needsConfirmation()),
+            corrections =
+                CorrectionMemory(
+                    CorrectionMemory.needsConfirmation(),
+                    opposites = Opposites.load(),
+                ),
             storage = CorrectionFile(File(context.noBackupFilesDir, CORRECTIONS_FILE)),
             personal = PersonalLayer(AdapterFile(File(context.noBackupFilesDir, ADAPTER_FILE))),
             learns = { learning.fromChoices.value },
