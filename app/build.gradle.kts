@@ -90,10 +90,13 @@ dependencies {
 /**
  * Copies Veya's understanding model into the app's assets under `model/`, checking every file
  * against the release's `SHA256SUMS`. Without a release there (or with `-Pveya.modelDir=`), Veya is
- * built without the model and keeps to its phrase rules.
+ * built without the model and keeps to its phrase rules, with a warning; with
+ * `-Pveya.requireModel=true`, as store builds set, a missing model fails the build instead.
  */
 abstract class BundleUnderstandingModel : DefaultTask() {
     @get:Input abstract val source: Property<String>
+
+    @get:Input abstract val required: Property<Boolean>
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
@@ -108,7 +111,9 @@ abstract class BundleUnderstandingModel : DefaultTask() {
         val release = File(source.get())
         val sums = release.resolve("SHA256SUMS")
         if (source.get().isEmpty() || !sums.isFile) {
-            logger.info("No understanding model in '${source.get()}': building without it")
+            val missing = "No understanding model in '${source.get()}'"
+            if (required.get()) throw GradleException("$missing, and veya.requireModel is set")
+            logger.warn("$missing: building without it, on phrase rules only")
             return
         }
         target.mkdirs()
@@ -145,6 +150,9 @@ val modelSource =
 val bundleUnderstandingModel =
     tasks.register<BundleUnderstandingModel>("bundleUnderstandingModel") {
         source.set(modelSource)
+        required.set(
+            providers.gradleProperty("veya.requireModel").map { it.toBoolean() }.orElse(false),
+        )
         files.from(
             modelSource.map {
                 if (it.isEmpty()) files()
