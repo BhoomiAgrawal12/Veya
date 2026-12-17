@@ -129,6 +129,37 @@ class LoadedUnderstandingTest {
     }
 
     @Test
+    fun oneCorrectionIsForgottenAndTheRestKept() = runTest {
+        val directory = Files.createTempDirectory("corrections").toFile()
+        val file = CorrectionFile(File(directory, "corrections.bin"))
+        val understanding =
+            LoadedUnderstanding(
+                backgroundScope,
+                { null },
+                flowOf(emptyList()),
+                CorrectionMemory(),
+                file,
+            )
+        testScheduler.runCurrent()
+        understanding.learn(Utterance("make it brighter"), TORCH, emptyMap())
+        understanding.learn(Utterance("juice left"), BATTERY, emptyMap())
+        testScheduler.runCurrent()
+        assertEquals(
+            listOf(
+                Taught("make it brighter", TORCH, emptyMap()),
+                Taught("juice left", BATTERY, emptyMap()),
+            ),
+            understanding.taught.first(),
+        )
+        understanding.forget("make it brighter")
+        testScheduler.runCurrent()
+        assertEquals(Verdict.Abstain, understanding.understand(Utterance("make it brighter")))
+        assertEquals(Verdict.Act(BATTERY, 1f), understanding.understand(Utterance("juice left")))
+        assertEquals(listOf("juice left"), file.read().map { it.text })
+        directory.deleteRecursively()
+    }
+
+    @Test
     fun aNewModelReadsTheCorrectionsOfTheOldOneAgain() = runTest {
         val directory = Files.createTempDirectory("corrections").toFile()
         val file = CorrectionFile(File(directory, "corrections.bin"))
@@ -215,6 +246,34 @@ class LoadedUnderstandingTest {
         assertEquals(null, understanding.learning.value)
         assertEquals(null, file.read())
         assertEquals(emptyList<String>(), directory.list()?.toList())
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun forgettingOneRequestDropsWhatVeyaLearnedFromIt() = runTest {
+        val directory = Files.createTempDirectory("adapter").toFile()
+        val file = AdapterFile(File(directory, "adapter.bin"))
+        val rank = Adapter.RANK
+        file.write(
+            Adapter("a", 1, rank, FloatArray(rank), FloatArray(rank), mapOf(TORCH to 1f), 7L, 25),
+        )
+        val understanding =
+            LoadedUnderstanding(
+                backgroundScope,
+                { model(OneActionEncoder(), "a") },
+                flowOf(emptyList()),
+                personal = PersonalLayer(file),
+            )
+        testScheduler.runCurrent()
+        understanding.learn(Utterance("battery pls"), TORCH, emptyMap())
+        testScheduler.runCurrent()
+        understanding.forget("never taught")
+        testScheduler.runCurrent()
+        assertEquals(Learning(7L, 25), understanding.learning.value)
+        understanding.forget("battery pls")
+        testScheduler.runCurrent()
+        assertEquals(null, understanding.learning.value)
+        assertEquals(null, file.read())
         directory.deleteRecursively()
     }
 

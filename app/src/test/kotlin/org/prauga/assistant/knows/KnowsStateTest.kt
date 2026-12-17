@@ -5,6 +5,7 @@ package org.prauga.assistant.knows
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.prauga.assistant.Taught
 import org.prauga.assistant.context.ContextTypeInfo
 import org.prauga.assistant.context.Sensitivity
 import org.prauga.assistant.memory.AccessSummary
@@ -28,6 +29,17 @@ class KnowsStateTest {
         assertEquals(listOf(5, 1), shown.map { it.count })
         assertEquals(PartOfDay.EVENING, shown.first().usual)
         assertEquals(2, shown.map { it.key }.toSet().size)
+    }
+
+    @Test
+    fun taughtRequestsShowNewestFirstWithTheirActionsName() {
+        val taught =
+            listOf(
+                Taught("lamp", "torch.on", emptyMap()),
+                Taught("jot it", "app.action", mapOf("@app" to "gone")),
+            )
+        val shown = taughtShown(taught) { if (it.intentId == "torch.on") "Torch" else null }
+        assertEquals(listOf(TaughtShown("jot it", null), TaughtShown("lamp", "Torch")), shown)
     }
 
     @Test

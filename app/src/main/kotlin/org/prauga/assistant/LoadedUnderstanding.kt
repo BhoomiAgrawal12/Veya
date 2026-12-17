@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -58,6 +59,9 @@ class LoadedUnderstanding(
     override val learned: StateFlow<Int> = corrections.count
 
     override val learning: StateFlow<Learning?> = personal.learning
+
+    override val taught: Flow<List<Taught>> =
+        corrections.corrections.map { list -> list.map { Taught(it.text, it.intentId, it.fixed) } }
 
     init {
         scope.launch {
@@ -148,6 +152,19 @@ class LoadedUnderstanding(
                 personal
                     .refit(current.space, current.version, corrections.all, golden, habits)
                     .also { if (it is Refit.Learned) current.useAdapter(it.adapter) }
+            }
+        }
+    }
+
+    override fun forget(text: String) {
+        scope.launch {
+            changing.withLock {
+                if (corrections.forget(text)) {
+                    model?.useCorrections(corrections.all, corrections::asks)
+                    model?.useAdapter(null)
+                    personal.forget()
+                    save()
+                }
             }
         }
     }

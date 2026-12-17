@@ -3,6 +3,7 @@
 
 package org.prauga.assistant.knows
 
+import org.prauga.assistant.Taught
 import org.prauga.assistant.context.MyInformation
 import org.prauga.assistant.context.Reminder
 import org.prauga.assistant.memory.AccessSummary
@@ -25,7 +26,15 @@ data class KnowsUiState(
     val learning: Learning? = null,
     val habits: List<HabitShown> = emptyList(),
     val reminders: List<Reminder> = emptyList(),
+    /** Each request the user taught, newest first. */
+    val taught: List<TaughtShown> = emptyList(),
 )
+
+/** A request the user taught Veya; [label] names the action, null when no handler names it. */
+data class TaughtShown(val text: String, val label: String?)
+
+internal fun taughtShown(taught: List<Taught>, label: (Taught) -> String?): List<TaughtShown> =
+    taught.asReversed().map { TaughtShown(it.text, label(it)) }
 
 /** One habit as its handler names it; [label] is null when Veya can no longer run it. */
 data class HabitShown(val key: String, val label: String?, val count: Int, val usual: PartOfDay)

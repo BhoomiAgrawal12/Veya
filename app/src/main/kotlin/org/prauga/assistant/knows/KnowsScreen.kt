@@ -43,9 +43,6 @@ import org.prauga.assistant.model.learnedLine
 import org.prauga.assistant.ui.GroupHeading
 import org.prauga.assistant.ui.GroupNote
 
-/** Something kept that the user asked to delete, waiting for them to confirm. */
-private class Deletion(val title: String, val body: String, val event: KnowsEvent)
-
 @Composable
 fun KnowsScreen(
     onBack: () -> Unit,
@@ -77,6 +74,8 @@ fun KnowsScreen(
                     ask(Deletion(title, body, event))
                 }
             }
+            if (state.taught.isNotEmpty())
+                item(key = "taught") { TaughtRequests(state.taught, ask) }
             item(key = "stored") { Stored(state, ask) }
         }
     }

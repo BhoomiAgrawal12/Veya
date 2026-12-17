@@ -14,7 +14,13 @@ sealed interface KnowsEvent {
 
     data object ForgetLearned : KnowsEvent
 
+    /** Forgets what the user taught for one request, by its [text]. */
+    data class ForgetTaught(val text: String) : KnowsEvent
+
     data object ForgetHabits : KnowsEvent
 
     data class DeleteReminder(val id: Long) : KnowsEvent
 }
+
+/** Something kept that the user asked to delete, waiting for them to confirm. */
+internal class Deletion(val title: String, val body: String, val event: KnowsEvent)
