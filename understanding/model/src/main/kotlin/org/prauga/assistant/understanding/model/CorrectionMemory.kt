@@ -37,12 +37,14 @@ class Correction(
  * With the understanding model, [ModelUnderstanding] recalls a correction whose embedding is close
  * to the request ([RECALL]); without one, [recall] matches the same text or the same text with one
  * typo. Either way an action in [needsConfirmation] (one that calls, sends or changes something) is
- * only ever offered as a question until the user has picked it [CONFIRMED] times.
+ * only ever offered as a question until the user has picked it [CONFIRMED] times, and a request
+ * that differs from a correction by a pair of [opposites] ("on", "off") is never taken for it.
  */
 class CorrectionMemory(
     private val needsConfirmation: Set<String> = emptySet(),
     private val capacity: Int = CAPACITY,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val opposites: Opposites = Opposites.NONE,
 ) {
     private val lock = Any()
     @Volatile private var examples: List<Correction> = emptyList()
@@ -65,9 +67,9 @@ class CorrectionMemory(
 
     /**
      * Remembers that [text] (normalised) meant [intentId] with [fixed]. A correction for the same
-     * request, by text or by an embedding closer than [RECALL], is replaced: by this one with one
-     * more pick when it named the same action, else by this one alone, since the newest correction
-     * wins.
+     * request, by text or by an embedding closer than [RECALL] (unless the two are [opposites]), is
+     * replaced: by this one with one more pick when it named the same action, else by this one
+     * alone, since the newest correction wins.
      */
     fun learn(
         text: String,
@@ -84,7 +86,8 @@ class CorrectionMemory(
                     example.text == text ||
                         (vector != null &&
                             example.version == version &&
-                            example.vector?.let { dot(it, vector) >= RECALL } == true)
+                            example.vector?.let { dot(it, vector) >= RECALL } == true &&
+                            !opposites.contradict(example.text, text))
                 if (!same) {
                     kept += example
                 } else if (example.intentId == intentId && example.fixed == fixed) {
@@ -150,7 +153,9 @@ class CorrectionMemory(
         var found = byText[text]?.takeIf { !unread || it.vector == null }
         if (found == null && nearby && text.length >= NEAR_LENGTH) {
             found = examples.lastOrNull {
-                (!unread || it.vector == null) && withinOneEdit(it.text, text)
+                (!unread || it.vector == null) &&
+                    withinOneEdit(it.text, text) &&
+                    !opposites.contradict(it.text, text)
             }
         }
         found ?: return Verdict.Abstain

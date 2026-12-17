@@ -45,6 +45,12 @@ private constructor(
      * asks first. From the data file `needs-confirmation.txt`.
      */
     private val confirmGuesses = CorrectionMemory.needsConfirmation()
+
+    /**
+     * Word pairs that make two close requests mean opposite things ("on", "off"): a correction for
+     * one is never recalled for the other. From the data file `opposites.txt`.
+     */
+    private val opposites = Opposites.load()
     private val dimension = encoder.dimension
     private val tagCount = encoder.tags
 
@@ -193,7 +199,8 @@ private constructor(
             lastText = text
             lastWrites = writes
             val learned = learned
-            val recalled = learned.nearest(embedding, CorrectionMemory.RECALL, closest)
+            val recalled =
+                learned.nearest(embedding, CorrectionMemory.RECALL, closest, text, opposites)
             if (recalled >= 0) return recall(learned, recalled, index, writes, utterance)
             return decide(index, writes, utterance)
         }
@@ -479,16 +486,23 @@ internal class LearnedIndex(
 
     /**
      * The correction closest to [request], with its cosine in `closest[0]`, or -1 when none is at
-     * least [threshold]. Allocates nothing.
+     * least [threshold]. A correction whose words are the [opposites] of [text]'s is passed over.
+     * Allocates nothing unless a correction reaches [threshold].
      */
-    fun nearest(request: FloatArray, threshold: Float, closest: FloatArray): Int {
+    fun nearest(
+        request: FloatArray,
+        threshold: Float,
+        closest: FloatArray,
+        text: String = "",
+        opposites: Opposites = Opposites.NONE,
+    ): Int {
         var found = -1
         var best = threshold
         var at = 0
         for (i in 0 until size) {
             var dot = 0f
             for (d in 0 until dimension) dot += vectors[at + d] * request[d]
-            if (dot >= best) {
+            if (dot >= best && !opposites.contradict(corrections[i].text, text)) {
                 best = dot
                 found = i
             }
