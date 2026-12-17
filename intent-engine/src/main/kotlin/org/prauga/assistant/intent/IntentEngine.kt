@@ -36,14 +36,15 @@ class IntentEngine(
         val ruled = byRules(utterance)
         if (ruled != Resolution.NoMatch || !consult) return ruled
         return when (val verdict = understanding.understand(utterance)) {
-            is Verdict.Act -> candidate(verdict)?.let(::check) ?: Resolution.NoMatch
+            is Verdict.Act ->
+                candidate(verdict)?.let { check(it, guessed = true) } ?: Resolution.NoMatch
             is Verdict.Ask -> {
                 val options = verdict.options.mapNotNull(::candidate)
                 when (options.size) {
                     0 -> Resolution.NoMatch
                     1 ->
                         if (verdict.confirm) Resolution.Ambiguous(options)
-                        else check(options.first())
+                        else check(options.first(), guessed = true)
                     else -> Resolution.Ambiguous(options)
                 }
             }
@@ -200,7 +201,7 @@ class IntentEngine(
         return check(Candidate(handler, IntentMatch(intentId, 1f, entities)))
     }
 
-    private fun check(candidate: Candidate): Resolution {
+    private fun check(candidate: Candidate, guessed: Boolean = false): Resolution {
         val descriptor = candidate.handler.descriptor
         val missingParameter =
             descriptor.parameters.firstOrNull {
@@ -211,7 +212,7 @@ class IntentEngine(
         val missingPermissions = descriptor.requiredPermissions.filterNot(gate::isGranted).toSet()
         if (missingPermissions.isNotEmpty())
             return Resolution.NeedsPermission(candidate, missingPermissions)
-        return Resolution.Matched(candidate)
+        return Resolution.Matched(candidate, guessed)
     }
 
     companion object {
@@ -228,7 +229,11 @@ class IntentEngine(
 data class Candidate(val handler: IntentHandler, val match: IntentMatch)
 
 sealed interface Resolution {
-    data class Matched(val candidate: Candidate) : Resolution
+    /**
+     * [candidate] runs as it is. [guessed] when the understanding model or a correction chose it,
+     * rather than a phrase rule or the user's own pick.
+     */
+    data class Matched(val candidate: Candidate, val guessed: Boolean = false) : Resolution
 
     data class Ambiguous(val candidates: List<Candidate>) : Resolution
 

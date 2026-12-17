@@ -4,6 +4,7 @@
 package org.prauga.assistant.intent
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.prauga.assistant.intent.PatternMatcher.Companion.rule
@@ -61,6 +62,15 @@ class UnderstandingTest {
         assertEquals(mapOf("subject" to "10 min"), resolution.candidate.match.entities)
         assertEquals(0.97f, resolution.candidate.match.confidence)
         assertEquals(listOf("pls timer 10 min"), model.asked)
+    }
+
+    @Test
+    fun onlyWhatTheModelChoseIsAGuess() {
+        val model = Recording(Verdict.Act("device.battery", 0.97f))
+        val engine = engine(model)
+        assertTrue((engine.resolve("juice left") as Resolution.Matched).guessed)
+        assertFalse((engine.resolve("battery") as Resolution.Matched).guessed)
+        assertFalse((engine.resolve("device.battery", emptyMap()) as Resolution.Matched).guessed)
     }
 
     @Test
