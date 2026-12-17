@@ -269,6 +269,7 @@ class Assistant(
         request: String,
     ) {
         last.remove(conversationId)
+        if (ran.logged) log.tookBack(ran.match.intentId, ran.match.entities.actionOnly())
         val choices =
             order.reorder(
                 engines()
@@ -319,12 +320,8 @@ class Assistant(
                     StoredMessage(MessageKind.REPLY, outcome.text, clock(), intentId),
                 )
                 if (candidate.handler.descriptor.habit) {
-                    log.ran(
-                        intentId,
-                        candidate.match.entities.filterKeys {
-                            it.startsWith(IntentEngine.ACTION_ENTITY)
-                        },
-                    )
+                    log.ran(intentId, candidate.match.entities.actionOnly())
+                    last[conversationId] = Ran(candidate.match, now, request, logged = true)
                 }
                 emit(AssistantEvent.Reply(outcome.text, intentId, elapsed))
             }
@@ -356,8 +353,20 @@ class Assistant(
         }
     }
 
-    /** An action that ran, and the [request] it was Veya's guess for; null when not a guess. */
-    private class Ran(val match: IntentMatch, val at: Long, val request: String?)
+    /**
+     * An action that ran, and the [request] it was Veya's guess for (null when not a guess);
+     * [logged] when it went into the [log].
+     */
+    private class Ran(
+        val match: IntentMatch,
+        val at: Long,
+        val request: String?,
+        val logged: Boolean = false,
+    )
+
+    private fun Map<String, String>.actionOnly() = filterKeys {
+        it.startsWith(IntentEngine.ACTION_ENTITY)
+    }
 
     private class Correctable(val request: String, val choices: List<IntentChoice>)
 

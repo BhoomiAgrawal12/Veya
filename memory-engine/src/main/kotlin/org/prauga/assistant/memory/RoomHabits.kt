@@ -45,6 +45,11 @@ internal constructor(
         scope.launch { dao.insert(event) }
     }
 
+    override fun tookBack(intentId: String, action: Map<String, String>) {
+        val named = MetadataCodec.encode(HabitPrior.actionOf(action).toSortedMap())
+        scope.launch { dao.deleteLatest(intentId, named) }
+    }
+
     val prior: HabitPrior = HabitPrior({ current.value }, { moment(clock()) }, clock)
 
     suspend fun prune(): Int = dao.deleteOlderThan(clock() - TimeUnit.DAYS.toMillis(KEEP_DAYS))

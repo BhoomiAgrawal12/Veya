@@ -7,6 +7,9 @@ package org.prauga.assistant.core
 fun interface ActionLog {
     fun ran(intentId: String, action: Map<String, String>)
 
+    /** The user said the action that just ran wasn't what they meant, so it was no habit. */
+    fun tookBack(intentId: String, action: Map<String, String>) = Unit
+
     companion object {
         val NONE = ActionLog { _, _ -> }
     }

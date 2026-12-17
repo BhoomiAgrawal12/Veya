@@ -337,6 +337,28 @@ class AssistantTest {
     }
 
     @Test
+    fun aGuessCalledWrongIsTakenBackFromTheHabits() = runTest {
+        val log =
+            object : ActionLog {
+                val events = mutableListOf<String>()
+
+                override fun ran(intentId: String, action: Map<String, String>) {
+                    events += "ran $intentId"
+                }
+
+                override fun tookBack(intentId: String, action: Map<String, String>) {
+                    events += "took back $intentId"
+                }
+            }
+        val assistant = assistant(handler("torch", "torch"), understanding = Guessing(), log = log)
+        val id =
+            (assistant.submit(null, "juice left").toList()[0] as AssistantEvent.TurnStarted)
+                .conversationId
+        assistant.submit(id, "not what i meant").toList()
+        assertEquals(listOf("ran torch", "took back torch"), log.events)
+    }
+
+    @Test
     fun onlyAGuessCanBeCalledWrongAndOnlyOnce() = runTest {
         val model = Guessing()
         val assistant =

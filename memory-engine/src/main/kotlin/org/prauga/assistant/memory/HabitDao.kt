@@ -26,5 +26,15 @@ internal interface HabitDao {
     @Query("DELETE FROM habit_events WHERE ranAt < :before")
     suspend fun deleteOlderThan(before: Long): Int
 
+    @Query(
+        """
+        DELETE FROM habit_events WHERE id = (
+          SELECT id FROM habit_events WHERE intentId = :intentId AND action = :action
+          ORDER BY ranAt DESC, id DESC LIMIT 1
+        )
+        """,
+    )
+    suspend fun deleteLatest(intentId: String, action: String): Int
+
     @Query("DELETE FROM habit_events") suspend fun deleteAll()
 }
