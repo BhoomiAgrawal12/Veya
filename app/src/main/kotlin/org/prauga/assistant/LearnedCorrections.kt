@@ -3,6 +3,7 @@
 
 package org.prauga.assistant
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import org.prauga.assistant.understanding.model.Learning
 
@@ -19,6 +20,21 @@ interface LearnedCorrections {
      */
     val learning: StateFlow<Learning?>
 
+    /** Each request the user taught Veya, oldest first. */
+    val taught: Flow<List<Taught>>
+
     /** Forgets every correction and what Veya learned from them, here and in storage. */
     fun forget()
+
+    /**
+     * Forgets what the user taught for one request ([Taught.text]), here and in storage. The
+     * phrasings Veya learned from all corrections go with it, and are learned again from the rest.
+     */
+    fun forget(text: String)
 }
+
+/**
+ * One request the user taught Veya: its [text] as Veya normalised it, and the action they picked,
+ * [intentId] with the [fixed] entities that name it.
+ */
+data class Taught(val text: String, val intentId: String, val fixed: Map<String, String>)

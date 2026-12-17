@@ -68,6 +68,13 @@ constructor(
                 state.copy(habits = shown)
             }
             .combine(reminders.current) { state, list -> state.copy(reminders = list) }
+            .combine(
+                learned.taught
+                    .map { list -> taughtShown(list) { engines().label(it.intentId, it.fixed) } }
+                    .flowOn(io),
+            ) { state, taught ->
+                state.copy(taught = taught)
+            }
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -91,6 +98,7 @@ constructor(
             KnowsEvent.ResetPreferredApps -> preferredApps.clear()
             KnowsEvent.ForgetLearned ->
                 viewModelScope.launch { withContext(io) { learned.forget() } }
+            is KnowsEvent.ForgetTaught -> learned.forget(event.text)
             KnowsEvent.ForgetHabits -> viewModelScope.launch { withContext(io) { habits.clear() } }
             is KnowsEvent.DeleteReminder ->
                 viewModelScope.launch { withContext(io) { reminders.remove(event.id) } }
