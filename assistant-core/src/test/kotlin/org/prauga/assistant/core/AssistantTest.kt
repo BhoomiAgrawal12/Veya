@@ -19,9 +19,11 @@ import org.prauga.assistant.intent.IntentOutcome
 import org.prauga.assistant.intent.IntentParameter
 import org.prauga.assistant.intent.PatternMatcher
 import org.prauga.assistant.intent.PlatformGate
+import org.prauga.assistant.intent.Rejections
 import org.prauga.assistant.intent.Understanding
 import org.prauga.assistant.intent.Utterance
 import org.prauga.assistant.intent.Verdict
+import org.prauga.assistant.understanding.Lexicon
 
 class AssistantTest {
     private val store = InMemoryConversationStore()
@@ -71,7 +73,12 @@ class AssistantTest {
             }
         var nanos = 0L
         return Assistant(
-            IntentEngine(handlers.toList(), gate, understanding = understanding),
+            IntentEngine(
+                handlers.toList(),
+                gate,
+                understanding = understanding,
+                rejections = Rejections.of(Lexicon.english()),
+            ),
             store,
             clock = { 1L },
             nanoTime = { nanos.also { nanos += 3_000_000 } },
@@ -289,6 +296,72 @@ class AssistantTest {
         assertFalse(everything.more)
         assistant.choose(id, everything.choices.first()).toList()
         assertEquals(listOf("juice left" to "battery"), model.learned)
+    }
+
+    /** Guesses torch for "juice left" and nothing else, and keeps what it is taught. */
+    private class Guessing : Understanding {
+        val learned = mutableListOf<Pair<String, String>>()
+
+        override fun understand(utterance: Utterance): Verdict =
+            if (utterance.normalized == "juice left") Verdict.Act("torch", 0.9f)
+            else Verdict.Abstain
+
+        override fun learn(utterance: Utterance, intentId: String, fixed: Map<String, String>) {
+            learned += utterance.normalized to intentId
+        }
+    }
+
+    @Test
+    fun aGuessTheUserCallsWrongIsAskedAboutAndThePickTeaches() = runTest {
+        val model = Guessing()
+        val battery =
+            object : IntentHandler by handler("battery", "battery") {
+                override fun closeness(utterance: Utterance) = 1f
+            }
+        val torch =
+            object : IntentHandler by handler("torch", "torch") {
+                override fun closeness(utterance: Utterance) = 1f
+            }
+        val assistant = assistant(torch, battery, understanding = model)
+        val id =
+            (assistant.submit(null, "juice left").toList()[0] as AssistantEvent.TurnStarted)
+                .conversationId
+        val events = assistant.submit(id, "No, that's wrong").toList()
+        assertEquals(AssistantEvent.Unanswered(UnansweredReason.MISUNDERSTOOD), events[1])
+        val asked = events[2] as AssistantEvent.Clarify
+        assertEquals(listOf("battery"), asked.choices.map { it.intentId })
+        assertTrue(asked.more)
+        assertEquals(MessageKind.MISUNDERSTOOD, store.stored(id).last().kind)
+        assistant.choose(id, asked.choices.single()).toList()
+        assertEquals(listOf("juice left" to "battery"), model.learned)
+    }
+
+    @Test
+    fun onlyAGuessCanBeCalledWrongAndOnlyOnce() = runTest {
+        val model = Guessing()
+        val assistant =
+            assistant(
+                handler("torch", "torch"),
+                handler("battery", "battery"),
+                understanding = model,
+            )
+        val ruled =
+            (assistant.submit(null, "torch").toList()[0] as AssistantEvent.TurnStarted)
+                .conversationId
+        val afterRule = assistant.submit(ruled, "no").toList()
+        assertEquals(AssistantEvent.Unanswered(UnansweredReason.NO_LOCAL_MODEL), afterRule[1])
+        val guessed =
+            (assistant.submit(null, "juice left").toList()[0] as AssistantEvent.TurnStarted)
+                .conversationId
+        assertEquals(
+            AssistantEvent.Unanswered(UnansweredReason.MISUNDERSTOOD),
+            assistant.submit(guessed, "wrong").toList()[1],
+        )
+        assertEquals(
+            AssistantEvent.Unanswered(UnansweredReason.NO_LOCAL_MODEL),
+            assistant.submit(guessed, "wrong").toList()[1],
+        )
+        assertEquals(emptyList<Pair<String, String>>(), model.learned)
     }
 
     @Test

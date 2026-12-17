@@ -270,6 +270,8 @@ constructor(
             MessageKind.UNANSWERED -> ConversationEntry.Unanswered(id)
             MessageKind.CONVERSATION ->
                 ConversationEntry.Unanswered(id, R.string.unanswered_conversation)
+            MessageKind.MISUNDERSTOOD ->
+                ConversationEntry.Unanswered(id, R.string.unanswered_misunderstood)
         }
 
     private data class Session(
