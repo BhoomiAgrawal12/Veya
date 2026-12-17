@@ -10,7 +10,10 @@ import org.junit.Test
 
 /** Veya's code rules that the compiler and Lint don't check. */
 class HouseRulesTest {
-    private val scope = Konsist.scopeFromProject()
+    private val scope =
+        Konsist.scopeFromProject().slice { file ->
+            SUBMODULES.none { file.projectPath.startsWith(it) }
+        }
 
     /** Types are imported, never written out as `org.example.Type` in code. */
     @Test
@@ -53,6 +56,9 @@ class HouseRulesTest {
         const val INTENT_HANDLER = "IntentHandler"
         const val HANDLER = "Handler"
         const val COMMAND = "Command"
+
+        /** Other repositories checked out inside this one, with rules of their own. */
+        val SUBMODULES = listOf("/Veya-sdk/", "/Veya-model/")
 
         /** A package path then a capitalised type, as in `org.prauga.assistant.Foo`. */
         val QUALIFIED =

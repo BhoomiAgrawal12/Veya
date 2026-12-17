@@ -28,7 +28,16 @@ subprojects {
     dependencies { add("detektPlugins", composeRules) }
 }
 
-val generated = listOf("**/build/**", ".gradle/**", ".kotlin/**", ".claude/**", ".idea/**")
+val generated =
+    listOf(
+        "**/build/**",
+        ".gradle/**",
+        ".kotlin/**",
+        ".claude/**",
+        ".idea/**",
+        "Veya-sdk/**",
+        "Veya-model/**",
+    )
 
 spotless {
     kotlin {
