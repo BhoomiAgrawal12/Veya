@@ -9,8 +9,10 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,7 +33,9 @@ class RoomAccessLogTest {
 
     @After
     fun close() {
-        scope.cancel()
+        // Waits for writes still running, so they can't hit the closed database and fail the next
+        // test.
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
         memory.close()
     }
 
