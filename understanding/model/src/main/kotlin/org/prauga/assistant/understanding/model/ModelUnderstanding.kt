@@ -297,7 +297,9 @@ private constructor(
 
     /**
      * The action the user picked for a request this close: run it, or, while it still needs their
-     * confirmation, ask with it first and the cards' own pick second.
+     * confirmation, ask with it first and the cards' own pick second. A correction picked only once
+     * is not trusted over the cards when they clearly pick another action: the new request may only
+     * look like the one the user taught, so Veya asks with both.
      */
     private fun recall(
         learned: LearnedIndex,
@@ -313,7 +315,11 @@ private constructor(
                 it.intentId == correction.intentId && it.fixed == correction.fixed
             } ?: ModelAction(correction.intentId, emptySet(), correction.fixed)
         val guess = act(action, closest[0], utterance)
-        if (!learned.asks[at]) return guess
+        if (!learned.asks[at]) {
+            if (correction.picks >= CorrectionMemory.CONFIRMED) return guess
+            val other = otherPick(guess, index, writes, utterance) ?: return guess
+            return Verdict.Ask(listOf(guess, other), confirm = true)
+        }
         val others =
             when (val verdict = decide(index, writes, utterance)) {
                 is Verdict.Act -> listOf(verdict)
@@ -321,6 +327,17 @@ private constructor(
                 Verdict.Abstain -> emptyList()
             }.filter { it.intentId != guess.intentId && it.intentId != WRITER_ACTION }
         return Verdict.Ask(listOf(guess) + others.take(1), confirm = true)
+    }
+
+    /** The cards' own pick when they act on another action than [guess], else null. */
+    private fun otherPick(
+        guess: Verdict.Act,
+        index: ActionIndex,
+        writes: Float,
+        utterance: Utterance,
+    ): Verdict.Act? {
+        val own = decide(index, writes, utterance) as? Verdict.Act ?: return null
+        return own.takeIf { it.intentId != guess.intentId && it.intentId != WRITER_ACTION }
     }
 
     /**
