@@ -340,6 +340,35 @@ class ModelUnderstandingTest {
     }
 
     @Test
+    fun aCorrectionPickedOnceAsksWhenTheCardsClearlyPickAnother() {
+        val encoder = FakeEncoder()
+        encoder.request = floatArrayOf(0.6f, 0f, 0f, 0.8f, 0f)
+        val model = model(encoder)
+        assertEquals("command.timer", (model.understand(Utterance("lamp")) as Verdict.Act).intentId)
+        model.useCorrections(
+            listOf(correction("device.battery", encoder.request)),
+            confirming::asks,
+        )
+        val ask = model.understand(Utterance("lamp")) as Verdict.Ask
+        assertTrue(ask.confirm)
+        assertEquals(listOf("device.battery", "command.timer"), ask.options.map { it.intentId })
+        model.useCorrections(
+            listOf(
+                correction(
+                    "device.battery",
+                    encoder.request,
+                    picks = CorrectionMemory.CONFIRMED,
+                ),
+            ),
+            confirming::asks,
+        )
+        assertEquals(
+            "device.battery",
+            (model.understand(Utterance("lamp")) as Verdict.Act).intentId,
+        )
+    }
+
+    @Test
     fun aCorrectionIsNeverRecalledForItsOpposite() {
         val encoder = FakeEncoder()
         encoder.request = vector(3)

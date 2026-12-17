@@ -144,7 +144,9 @@ class LoadedUnderstandingTest {
         old.learn(Utterance("battery pls"), TORCH, emptyMap())
         testScheduler.runCurrent()
         assertEquals("a", file.read().single().version)
-        assertEquals(TORCH, (old.understand(Utterance("battery now")) as Verdict.Act).intentId)
+        // Picked once, a correction the model clearly disagrees with is asked about, not run.
+        val asked = old.understand(Utterance("battery now")) as Verdict.Ask
+        assertEquals(listOf(TORCH, BATTERY), asked.options.map { it.intentId })
         val next =
             LoadedUnderstanding(
                 backgroundScope,
@@ -155,7 +157,8 @@ class LoadedUnderstandingTest {
             )
         testScheduler.runCurrent()
         assertEquals("b", file.read().single().version)
-        assertEquals(TORCH, (next.understand(Utterance("battery pls")) as Verdict.Act).intentId)
+        val again = next.understand(Utterance("battery pls")) as Verdict.Ask
+        assertEquals(listOf(TORCH, BATTERY), again.options.map { it.intentId })
         directory.deleteRecursively()
     }
 
