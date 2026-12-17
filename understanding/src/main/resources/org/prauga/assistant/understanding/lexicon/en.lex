@@ -1081,6 +1081,17 @@ what | who | where | when | which | how | why
 0.95 {value} instead
 0.95 (?:say|saying|tell (?:him|her|them)) {body}
 
+# ---- Said right after Veya ran an action it guessed: that wasn't what the user meant. Veya then
+# asks what they did mean, and learns from their pick. Whole requests only.
+[intent follow.wrong]
+0.95 (?:no|nope|wrong|not that|not that one|wrong one)
+0.95 (?:no|nope),? (?:that's|thats|that is|it's|its) (?:wrong|not (?:right|it|what i (?:meant|asked|wanted)))
+0.95 (?:that's|thats|that is|it's|its) (?:wrong|not (?:right|it|what i (?:meant|asked|wanted)))
+0.95 (?:(?:no|nope),? )?(?:that's |thats |that is )?not what i (?:meant|asked for|wanted)
+0.95 (?:(?:no|nope),? )?i (?:didn't|didnt|did not) (?:mean|ask for|want) (?:that|this)
+0.95 (?:(?:no|nope),? )?(?:you )?got it wrong
+0.95 (?:(?:no|nope),? )?wrong (?:one|thing|app|action)
+
 # ---------------------------------------------------------------------------------------------
 # Action cards: how each built-in action reads to the on-device model. `says` is its name,
 # `slot <name>: <kind>` the kind of one of its phrases' slots (text when not given), `example` a
