@@ -65,8 +65,16 @@ include(":macrobenchmark")
 
 include(":quality:konsist")
 
-// The SDK lives in its own Apache-2.0 repository.
-includeBuild(providers.gradleProperty("veyaSdkDir").orElse("../Veya-sdk").get()) {
+// The SDK lives in its own Apache-2.0 repository: the submodule when it is checked out, else a
+// checkout beside this one.
+val veyaSdkDir =
+    providers.gradleProperty("veyaSdkDir").orNull
+        ?: listOf("Veya-sdk", "../Veya-sdk").firstOrNull {
+            file("$it/settings.gradle.kts").exists()
+        }
+        ?: "../Veya-sdk"
+
+includeBuild(veyaSdkDir) {
     dependencySubstitution {
         substitute(module("org.prauga.assistant:assistant-sdk")).using(project(":sdk"))
     }

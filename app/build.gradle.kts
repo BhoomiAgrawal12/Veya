@@ -143,9 +143,15 @@ abstract class BundleUnderstandingModel : DefaultTask() {
 }
 
 val modelSource =
-    providers.gradleProperty("veya.modelDir").orElse("../Veya-model/models/0.2.5").map {
-        if (it.isEmpty()) it else rootProject.file(it).absolutePath
-    }
+    providers
+        .gradleProperty("veya.modelDir")
+        .orElse(
+            listOf("Veya-model", "../Veya-model")
+                .map { "$it/models/0.2.5" }
+                .firstOrNull { rootProject.file("$it/SHA256SUMS").exists() }
+                ?: "../Veya-model/models/0.2.5",
+        )
+        .map { if (it.isEmpty()) it else rootProject.file(it).absolutePath }
 
 val bundleUnderstandingModel =
     tasks.register<BundleUnderstandingModel>("bundleUnderstandingModel") {

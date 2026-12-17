@@ -1,0 +1,6 @@
+[submodule "Veya-sdk"]
+	path = Veya-sdk
+	url = https://github.com/PVOT-OSS/Veya-sdk.git
+[submodule "Veya-model"]
+	path = Veya-model
+	url = https://github.com/PVOT-OSS/Veya-model.git
