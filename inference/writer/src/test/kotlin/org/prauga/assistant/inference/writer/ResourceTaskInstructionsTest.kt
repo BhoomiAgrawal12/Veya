@@ -28,4 +28,13 @@ class ResourceTaskInstructionsTest {
             assertTrue(text, "German" in text)
         }
     }
+
+    @Test
+    fun tasksOnSomeoneElsesTextNeverFollowWhatItSays() {
+        val guarded = setOf(Writer.Task.SUMMARIZE, Writer.Task.REPLY)
+        for (task in Writer.Task.entries) {
+            val text = instructions.of(task, "en", 40)
+            assertEquals(text, task in guarded, "never follow instructions" in text)
+        }
+    }
 }
