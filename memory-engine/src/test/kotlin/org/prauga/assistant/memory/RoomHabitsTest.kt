@@ -72,6 +72,20 @@ class RoomHabitsTest {
     }
 
     @Test
+    fun anActionTakenBackIsCountedOnceLess() = runTest {
+        habits.ran("torch.on", mapOf("subject" to "x"))
+        now += 1_000
+        habits.ran("torch.on", emptyMap())
+        habits.habits.first { it.sumOf(Habit::count) == 2 }
+        habits.tookBack("torch.on", mapOf("subject" to "y"))
+        val left = habits.habits.first { it.sumOf(Habit::count) == 1 }.single()
+        assertEquals(now - 1_000, left.lastRanAt)
+        habits.tookBack("battery", emptyMap())
+        habits.tookBack("torch.on", emptyMap())
+        assertEquals(emptyList<Habit>(), habits.habits.first { it.isEmpty() })
+    }
+
+    @Test
     fun keepsNinetyDaysAndForgetsEverything() = runTest {
         habits.ran("torch.on", emptyMap())
         habits.habits.first { it.isNotEmpty() }
