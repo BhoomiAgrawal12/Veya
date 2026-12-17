@@ -67,6 +67,28 @@ class HabitPriorTest {
     }
 
     @Test
+    fun aHabitTheUserStoppedUsingFadesBehindARecentOne() {
+        val day = 86_400_000L
+        val today = 100 * day
+        habits =
+            listOf(
+                habit("old", 20, morning = 20, lastRanAt = today - 60 * day),
+                habit("new", 10, morning = 10, lastRanAt = today - day),
+            )
+        val choices = listOf(choice("old"), choice("new"))
+        assertEquals(listOf("old", "new"), prior.order(choices).map { it.intentId })
+        val fading = HabitPrior({ habits }, { now }, { today })
+        assertEquals(listOf("new", "old"), fading.order(choices).map { it.intentId })
+        assertEquals(listOf("new", "old"), fading.top(2).map { it.intentId })
+        val old = habits.first()
+        assertEquals(
+            HabitPrior.score(old, now) / 4,
+            HabitPrior.score(old, now, today),
+            1e-9,
+        )
+    }
+
+    @Test
     fun theScoreIsExplainable() {
         val habit = habit("a", 3, morning = 1, weekend = 1)
         val score = HabitPrior.score(habit, now)

@@ -45,7 +45,7 @@ internal constructor(
         scope.launch { dao.insert(event) }
     }
 
-    val prior: HabitPrior = HabitPrior({ current.value }, { moment(clock()) })
+    val prior: HabitPrior = HabitPrior({ current.value }, { moment(clock()) }, clock)
 
     suspend fun prune(): Int = dao.deleteOlderThan(clock() - TimeUnit.DAYS.toMillis(KEEP_DAYS))
 
