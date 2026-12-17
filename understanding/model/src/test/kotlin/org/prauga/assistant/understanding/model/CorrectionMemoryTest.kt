@@ -108,6 +108,31 @@ class CorrectionMemoryTest {
     }
 
     @Test
+    fun anOppositeRequestIsNeverTheSameRequest() {
+        val guarded =
+            CorrectionMemory(capacity = 3, clock = { now++ }, opposites = Opposites.load())
+        guarded.learn("turn wifi on", WIFI_ON, emptyMap(), floatArrayOf(1f, 0f), VERSION)
+        guarded.learn("turn wifi off", WIFI_OFF, emptyMap(), floatArrayOf(0.99f, 0.141f), VERSION)
+        assertEquals(listOf(WIFI_ON, WIFI_OFF), guarded.all.map { it.intentId })
+        assertEquals(1, guarded.all.last().picks)
+    }
+
+    @Test
+    fun aTypoAwayFromAnOppositeIsNotRecalled() {
+        val guarded =
+            CorrectionMemory(capacity = 3, clock = { now++ }, opposites = Opposites.parse("on in"))
+        guarded.learn("switch the lamp on", WIFI_ON, emptyMap())
+        assertEquals(
+            Verdict.Abstain,
+            guarded.recall(Utterance("switch the lamp in"), nearby = true),
+        )
+        assertEquals(
+            Verdict.Act(WIFI_ON, 1f),
+            guarded.recall(Utterance("switch the lamp om"), nearby = true),
+        )
+    }
+
+    @Test
     fun aNewModelDropsTheOldVectorsButKeepsTheWords() {
         memory.learn("lamp", TORCH, emptyMap(), floatArrayOf(1f, 0f), VERSION)
         memory.learn("glow", TORCH, emptyMap(), floatArrayOf(0f, 1f), "next")
@@ -166,6 +191,8 @@ class CorrectionMemoryTest {
         const val TORCH = "device.torch.on"
         const val BATTERY = "device.battery"
         const val CALL = "command.call"
+        const val WIFI_ON = "settings.wifi.on"
+        const val WIFI_OFF = "settings.wifi.off"
         const val VERSION = "v1"
     }
 }

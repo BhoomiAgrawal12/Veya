@@ -340,6 +340,24 @@ class ModelUnderstandingTest {
     }
 
     @Test
+    fun aCorrectionIsNeverRecalledForItsOpposite() {
+        val encoder = FakeEncoder()
+        encoder.request = vector(3)
+        val model = model(encoder)
+        model.useCorrections(
+            listOf(
+                Correction("lamp on", "device.battery", emptyMap(), 1, 0L, VERSION, near(3)),
+            ),
+            confirming::asks,
+        )
+        assertEquals(
+            "device.battery",
+            (model.understand(Utterance("lamp on please")) as Verdict.Act).intentId,
+        )
+        assertEquals(Verdict.Abstain, model.understand(Utterance("lamp off please")))
+    }
+
+    @Test
     fun aRecalledActionReadsItsDetailsFromTheNewRequest() {
         val encoder = FakeEncoder()
         encoder.request = vector(3)

@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Saalim Quadri <danascape@gmail.com>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Pairs of words that turn a request into its opposite. Requests that differ by such a pair can
+# embed very close ("turn wifi on", "turn wifi off"), so a correction learned for one is never
+# recalled for the other, nor merged with it. Two words per line, lower case, as Veya normalises
+# requests.
+
+on off
+open close
+start stop
+enable disable
+lock unlock
+mute unmute
+show hide
+add remove
+increase decrease
+up down
+louder quieter
+brighter dimmer
+connect disconnect
+pause resume
+play pause
+yes no
