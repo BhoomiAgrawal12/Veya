@@ -13,6 +13,7 @@ Type or say what you want and it does it, or opens the app that can:
 set a timer for 10 minutes
 text mom I'm on my way
 what's my next meeting
+call me at 6 about the dentist
 5 miles in km
 make it 20
 ```
