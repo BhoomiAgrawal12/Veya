@@ -1,0 +1,10 @@
+Veya 1.1 can call you.
+
+- "Call me at 6 about the dentist": your phone rings like an incoming call from Veya, even when locked
+- Answer to hear the reminder, then say "snooze" or "done"
+- Missed calls show up, and reminders survive a restart
+- See and delete your reminders in "What Veya knows"
+- Learns how you word things overnight while charging, from the choices you made, and tests itself first
+- Turn learning off anytime
+
+Still no internet permission. Nothing leaves the phone.

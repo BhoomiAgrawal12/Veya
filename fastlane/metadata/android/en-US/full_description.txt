@@ -4,12 +4,16 @@ It has no internet permission. Nothing you say or type, and nothing it reads, ev
 
 Things to try
 • "set a timer for 10 minutes", "wake me up at 7"
+• "call me at 6 about the dentist"
 • "text mom I'm on my way", "call Sam"
 • "what's my next meeting", "am I free on Friday"
 • "navigate to the station", "play some jazz", "take a selfie"
 • "what's 18% of 240", "5 miles in km", "how many days until Christmas"
 • "turn on the flashlight", "what's my battery", "open wifi settings"
 • then "make it 20" or "no, dad" to change what it just did
+
+Reminder calls
+Ask Veya to call you with a reminder and, at that time, your phone rings like an incoming call, even on the lock screen. It's Veya calling, not a phone call. Answer to hear the reminder, then say "snooze", "call me again at 7" or "done". A call you miss shows up as a missed call, and reminders still ring after a restart.
 
 Works with your apps
 Veya uses the shortcuts and actions your installed apps already offer, so it can open a selfie in your camera or start a run in your fitness app. Pick which app it uses for each job, or just name one. Apps built with the Veya SDK can also answer from their own data, once you turn them on.
@@ -18,6 +22,6 @@ Fast, and it asks instead of guessing
 Requests are understood on the phone in a few milliseconds. If something could mean two things, Veya asks. Calls, texts and emails always open for you to send; Veya never sends them itself.
 
 Learns you, on the phone
-Suggestions follow what you usually do at this time of day. When you correct it, it remembers. You can see and delete everything it keeps under "What Veya knows".
+Suggestions follow what you usually do at this time of day. When you correct it, it remembers. At most once a night, while the phone charges and sits idle, it learns how you word things from those choices, and tests what it learned before using it. Turn off "Learn from my choices" whenever you like. You can see and delete everything it keeps under "What Veya knows".
 
 No ads, no accounts, no tracking. Free and open source (GNU AGPL v3 or later).
