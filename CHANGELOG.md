@@ -8,6 +8,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android versionCode is
 `MAJOR * 10000 + MINOR * 100 + PATCH`.
 
+## 1.1.0 — unreleased (versionCode 10100)
+
+### Reminder calls
+- "Call me at 6 about the dentist" or "ring me in 20 minutes about the oven": at that time Veya
+  rings like an incoming call, also over the lock screen. Answer and Veya says the reminder.
+- On the call, say "snooze", "call me again at 7" or that it's done. A call you decline or miss
+  becomes a missed-call notice.
+- Reminders ring again after the phone restarts or the clock changes. "What are my reminders",
+  "cancel the dentist reminder"; every reminder is also listed, with a delete button, in What
+  Veya knows.
+- The call is Veya's own, not a phone call. Exact alarms and full-screen calls are optional: without
+  them a call may come a few minutes late or show as a notification.
+
+### Learning on the phone
+- At most once a night, while the phone charges and sits idle, Veya learns how you word things from
+  the choices you made when it asked, so it understands new requests phrased your way.
+- Before using what it learned, Veya tests it and keeps the previous version if the new one does
+  worse.
+- "Learn from my choices" on the On-device model screen turns this off; What Veya knows shows when
+  it last learned; "Forget what you taught Veya" deletes it all.
+
+### Behind the scenes
+- Built on PvotLib 1.2.0.
+
 ## 1.0.0 — unreleased (versionCode 10000)
 
 First release.
