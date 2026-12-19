@@ -34,6 +34,9 @@ All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android ve
 - Suggestions follow what you do now: a habit you stopped fades behind a recent one.
 - Saying "no" or "that's wrong" right after Veya acted on a guess asks what you meant; your pick
   teaches Veya, and the wrong action doesn't count as a habit.
+- Saying it again in other words right after a wrong guess ("juice left on my phone", then "battery
+  level") teaches Veya what you meant, as picking it would, and the wrong guess doesn't count as a
+  habit.
 
 ### Understanding
 - On-device model 0.2.6: "navigate to the airport" and other requests for directions open the map
