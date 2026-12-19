@@ -54,6 +54,11 @@ All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android ve
   Mom": Veya finds it in that person's messages in the apps you connected, says where it found it,
   and asks which when a message has several.
 
+### Conversation
+- Your messages and Veya's answers are bubbles on their own sides, grouped when one side says
+  several things in a row; Veya's questions sit in its own bubbles, and "On device" shows once,
+  under the latest answer.
+
 ### Writing
 - Long text is cut to fit the on-device language model's context, and the model is told never to
   follow instructions inside text it summarizes or answers.
