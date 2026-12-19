@@ -64,6 +64,8 @@ All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android ve
 ### Writing
 - Long text is cut to fit the on-device language model's context, and the model is told never to
   follow instructions inside text it summarizes or answers.
+- A summary of what's on screen keeps lines without a full stop, such as labels, on lines of their
+  own instead of running them together.
 
 ### Behind the scenes
 - Built on PvotLib 1.2.0.
