@@ -44,6 +44,30 @@ class SummarizerTest {
     }
 
     @Test
+    fun linesWithoutAStopKeepTheirOwnLines() {
+        val screen =
+            listOf(
+                    "Battery saver",
+                    "Battery saver keeps the battery going",
+                    "Adaptive battery",
+                    "Battery usage",
+                    "Battery percentage",
+                    "Wi-Fi",
+                    "Bluetooth",
+                )
+                .joinToString("\n")
+        val summary = summarizer.summarize(screen, maxSentences = 3)
+        assertTrue(summary, summary.lines().size == 3)
+        assertEquals(
+            "The battery died. Battery saver",
+            summarizer.summarize(
+                "It rained. The battery died.\nBattery saver\nSun\nMoon\nStars",
+                maxSentences = 3,
+            ),
+        )
+    }
+
+    @Test
     fun ignoresStopWords() {
         val text =
             "It is what it is and that is that. " +

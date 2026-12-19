@@ -35,7 +35,10 @@ class Summarizer(lexicon: Lexicon) {
         val picked = choose(sentences, maxSentences)
         val out = StringBuilder(text.length / 2)
         for (sentence in picked) {
-            if (out.isNotEmpty() && !endsWide(out)) out.append(' ')
+            // A line that ended without a stop, such as a label on a screen, keeps its own line.
+            if (out.isNotEmpty() && !endsWide(out)) {
+                out.append(if (endsStopped(out)) ' ' else '\n')
+            }
             out.append(sentence.value)
         }
         return out.toString()
@@ -191,6 +194,12 @@ class Summarizer(lexicon: Lexicon) {
             UnicodeScript.MYANMAR -> partOfWord(point)
             else -> false
         }
+    }
+
+    private fun endsStopped(text: StringBuilder): Boolean {
+        var at = text.length - 1
+        while (at > 0 && text[at] in CLOSERS) at--
+        return text[at] in TERMINATORS
     }
 
     private fun endsWide(text: StringBuilder): Boolean {
