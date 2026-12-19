@@ -143,12 +143,13 @@ class IntentEngine(
     }
 
     /**
-     * Whether [text] says the action Veya just ran isn't what the user meant ("no", "that's
-     * wrong"), by the lexicon's phrases.
+     * How [text] takes back the action Veya just ran, by the lexicon's phrases: it isn't what the
+     * user meant ("no", "that's wrong") or they call it off ("cancel", "never mind"); null when it
+     * doesn't.
      */
-    fun rejects(text: String): Boolean {
+    fun rejects(text: String): Rejection? {
         val utterance = Utterance(text, fillers)
-        return utterance.normalized.isNotEmpty() && rejections.heard(utterance)
+        return if (utterance.normalized.isEmpty()) null else rejections.heard(utterance)
     }
 
     /** Up to [limit] intents [text] comes close to, closest first; for when nothing matched. */
