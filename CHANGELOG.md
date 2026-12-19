@@ -37,6 +37,8 @@ All notable changes to Veya. Versions follow `MAJOR.MINOR.PATCH`; the Android ve
 - Saying it again in other words right after a wrong guess ("juice left on my phone", then "battery
   level") teaches Veya what you meant, as picking it would, and the wrong guess doesn't count as a
   habit.
+- Saying "cancel" or "never mind" right after Veya acted on a guess: it doesn't count as a habit,
+  and the next time you say that, Veya asks before doing it. What Veya knows lists these too.
 
 ### Understanding
 - On-device model 0.2.6: "navigate to the airport" and other requests for directions open the map
